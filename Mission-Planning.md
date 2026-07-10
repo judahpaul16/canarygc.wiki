@@ -1,0 +1,73 @@
+# Mission Planning
+
+The mission planner (`/mission-planner`) edits a list of waypoints on a 2D map
+(Leaflet) and a 3D map (MapLibre). On top of the editor it adds path
+optimization, airspace overlays, and pre-flight safety validation. The waypoint
+list is a `MissionPlanActions` map (index to `MissionPlanItem`), and each item
+carries a MAVLink command `type`, `lat`, `lon`, and `alt`.
+
+## Geo helpers
+
+`src/lib/geo.ts` holds the shared geometry, all pure functions:
+
+- `haversineMeters(a, b)`: great-circle distance between two points.
+- `bearingDegrees(a, b)`: initial bearing from `a` to `b`.
+- `pathLengthMeters(points)`: total length along a path.
+- `pointInRing` / `pointInPolygon`: ray-casting point-in-polygon test with hole
+  support, used for airspace containment.
+
+## Path optimization
+
+`optimizeMissionPath(actions)` in `src/lib/path-planning.ts` reorders the
+movement waypoints for the shortest total route and returns an `OptimizeResult`
+(`actions`, `originalMeters`, `optimizedMeters`, `reordered`). The **Optimize
+Path** button in mission settings applies it.
+
+- Fixed commands (`NAV_TAKEOFF`, `NAV_RETURN_TO_LAUNCH`, `NAV_LAND`,
+  `NAV_LOITER_UNLIM`) keep their slot.
+- Only `NAV_*` movement waypoints are reordered. Non-positional commands (servo,
+  delay, yaw) trail after the movement waypoints.
+- The route is anchored at the first point (usually takeoff), seeded with
+  nearest-neighbor, then improved with 2-opt (up to 20 passes) until no swap
+  shortens it. This is deterministic and fast at the waypoint counts a GCS
+  handles.
+- Missions with fewer than three movement waypoints are returned unchanged.
+
+## Airspace overlays
+
+The map draws airspace fetched from OpenAIP for the mission area:
+
+- `refreshAirspace(actions)` in `src/lib/preflight.ts` computes a bounding box
+  around the waypoints and home (padded by 0.1 degrees), calls
+  `GET /api/airspace`, and caches the zones in `airspaceZonesStore`.
+- The map renders restricted zones and controlled zones as filled polygons, and
+  a map control toggles the layer (`showAirspaceStore`).
+- With no OpenAIP key or on any upstream error the zone list is empty and the
+  overlay is simply blank. See **[[Configuration]]**.
+
+## Pre-flight safety checks
+
+Starting a mission calls `preflightCheck(actions)`, which resolves `true` only
+when it is safe to launch. It validates every positional waypoint with
+`validateMission` against `SafetyLimits`:
+
+| Limit | Default | Check |
+| --- | --- | --- |
+| `maxAltitudeM` | 120 | Waypoint altitude above the ceiling is a blocking error. |
+| `minAltitudeM` | 0 | Waypoint altitude below the floor is a blocking error. |
+| `geofenceRadiusM` | 1000 | Waypoint farther than this from home is a blocking error. |
+| airspace | fetched | A waypoint in restricted airspace is a blocking error; controlled airspace is a warning. |
+
+Home defaults to the live vehicle location when the limits do not set it, and
+the limits live in `safetyLimitsStore`. `validateMission` returns a
+`SafetyViolation[]`; `hasBlockingViolation` reports whether any is a hard error.
+
+Behavior at launch:
+
+- No violations: the mission starts.
+- Blocking violations (`error`): a modal lists them and the start is cancelled.
+- Warnings only: a modal lists them and asks the operator to confirm before
+  starting.
+
+These checks run before commands are sent. They are an advisory guard on top of
+the autopilot's own geofence and failsafes, not a replacement for them.

@@ -1,1 +1,35 @@
-Welcome to the canarygc wiki!
+# Canary Ground Control
+
+Canary Ground Control (CanaryGC) is a web-based ground control station for
+remote autopilot management over [MAVLink](https://mavlink.io). It runs on a
+Raspberry Pi as part of the flight stack, so the autopilot is reachable from any
+browser over the network rather than from a desktop GCS on a short-range radio.
+
+## What it does
+
+- Streams live telemetry (attitude, position, battery, GPS) and sends commands
+  (flight-mode changes, arm/disarm, guided-position moves) over MAVLink.
+- Supports both ArduPilot and PX4 autopilots through a per-stack flight-mode
+  strategy.
+- Plans missions on a 2D map (Leaflet) and a 3D map (MapLibre), with waypoint
+  path optimization, airspace overlays, and pre-flight safety validation.
+- Bridges an on-board Raspberry Pi camera to the browser over WebRTC.
+- Serves a customizable dashboard with weather, compass, and stats widgets.
+
+## Wiki contents
+
+- **[[Architecture]]** covers the stack, the server/client split, the MAVLink
+  transport, and the database schema.
+- **[[HTTP API]]** documents the `/api/*` endpoints the front end calls.
+- **[[Autopilot Support]]** explains the ArduPilot and PX4 flight-mode strategy.
+- **[[Mission Planning]]** describes path optimization, airspace overlays, and
+  pre-flight safety checks.
+- **[[Deployment]]** covers the setup script and the compose profiles.
+- **[[Development]]** covers the local dev loop and the CI gates.
+- **[[Configuration]]** lists the environment variables.
+
+## Safety
+
+CanaryGC controls real aircraft. Understand the laws and regulations governing
+unmanned aircraft in your area, and treat the pre-flight safety checks as an
+aid, not a substitute for airmanship.

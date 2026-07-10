@@ -1,0 +1,69 @@
+# Deployment
+
+## Setup script
+
+`contrib/setup.sh` provisions a Raspberry Pi and brings the stack up. It installs
+Docker, nginx, and ufw, opens the firewall ports, optionally configures a 4G
+modem, and runs `docker compose` with the right profile.
+
+Production deployment:
+
+```bash
+curl -s https://raw.githubusercontent.com/judahpaul16/canarygc/main/contrib/setup.sh | \
+    bash -s --
+```
+
+Local testing against ArduPilot SITL:
+
+```bash
+curl -s https://raw.githubusercontent.com/judahpaul16/canarygc/main/contrib/setup.sh | \
+    bash -s -- --simulation
+```
+
+Install without the system setup (Docker, firewall, networking):
+
+```bash
+curl -s https://raw.githubusercontent.com/judahpaul16/canarygc/main/contrib/setup.sh | \
+    bash -s -- --install-only
+```
+
+Other flags: `--setup-only` runs the system setup without starting the stack,
+and `--list-cameras` lists attached cameras.
+
+## Compose profiles
+
+The repo ships a single `docker-compose.yml` with two profiles. See
+**[[Development]]** for the local loop.
+
+- `production` runs the built Node server (`app`) and the WebRTC camera bridge
+  (`webrtc`). The app binds `3000`; the autopilot is reached over
+  `/dev/ttyACM0`.
+- `development` runs the Vite dev server (`app-dev`) and the ArduPilot SITL
+  container (`sitl`). The app binds `5173`; SITL exposes MAVLink on `5760`.
+
+The production `app` service pulls its image from `CANARYGC_IMAGE` when set,
+falling back to a local `canarygc-app` build.
+
+## CI/CD
+
+`.github/workflows/ci.yml` runs on push and pull request to `main`.
+
+- **check** installs dependencies and runs `npm run lint`, `npm run check`,
+  `npm run build`, and `npm audit --audit-level=moderate`.
+- **release** runs on pushes to `main`. It walks the commits since the latest
+  `v[0-9]*` tag and tags each at its cumulative version, then cuts a GitHub
+  release per commit. The bump comes from the commit subject: patch by default,
+  minor for `[minor update]`, major for `[major update]`. `[skip ci]` skips the
+  release.
+- **image** builds a multi-arch image (`linux/amd64`, `linux/arm64`) from
+  `compose/svelte-kit/Dockerfile.prod` and pushes it to Docker Hub and GHCR,
+  tagged with the release version and `latest`.
+
+The image build and push run automatically on every push to `main`.
+
+### Required secrets
+
+| Secret | Used by |
+| --- | --- |
+| `DOCKERHUB_USERNAME`, `DOCKERHUB_PASSWORD` | Docker Hub push |
+| `GITHUB_TOKEN` | GHCR push and release creation (provided by Actions) |
