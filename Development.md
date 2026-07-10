@@ -13,6 +13,10 @@ The app is served at `http://localhost:5173`. The SITL container exposes MAVLink
 on TCP `5760`, and `src/lib/server/mavlink.ts` connects to it at `sitl:5760` in
 development.
 
+The published host ports are overridable for a machine that already uses a
+default. Set `APP_DEV_PORT`, `SITL_PORT`, or `APP_PORT` in a root `.env` (see
+`.env.example`); for example `APP_DEV_PORT=5174` serves the dev app on 5174.
+
 To exercise the built production server locally:
 
 ```bash

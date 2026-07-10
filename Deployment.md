@@ -65,5 +65,6 @@ The image build and push run automatically on every push to `main`.
 
 | Secret | Used by |
 | --- | --- |
-| `DOCKERHUB_USERNAME`, `DOCKERHUB_PASSWORD` | Docker Hub push |
-| `GITHUB_TOKEN` | GHCR push and release creation (provided by Actions) |
+| `DOCKERHUB_USERNAME`, `DOCKERHUB_PASSWORD` | Docker Hub image push |
+| `RELEASE_PAT` | Release job tag push and release creation. Needs a token with `workflow` scope, since the release tags commits that modify `.github/workflows`. |
+| `GITHUB_TOKEN` | GHCR image push (provided by Actions) |
