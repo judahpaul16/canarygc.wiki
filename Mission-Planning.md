@@ -35,15 +35,16 @@ Path** button in mission settings applies it.
 
 ## Airspace overlays
 
-The map draws airspace fetched from OpenAIP for the mission area:
+The map draws airspace for the mission area:
 
 - `refreshAirspace(actions)` in `src/lib/preflight.ts` computes a bounding box
   around the waypoints and home (padded by 0.1 degrees), calls
   `GET /api/airspace`, and caches the zones in `airspaceZonesStore`.
 - The map renders restricted zones and controlled zones as filled polygons, and
   a map control toggles the layer (`showAirspaceStore`).
-- With no OpenAIP key or on any upstream error the zone list is empty and the
-  overlay is simply blank. See **[[Configuration]]**.
+- The endpoint sources zones from OpenAIP worldwide when a key is set, and falls
+  back to the FAA's keyless public layers (US) otherwise. With neither reachable
+  the zone list is empty and the overlay is blank. See **[[Configuration]]**.
 
 ## Pre-flight safety checks
 

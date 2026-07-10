@@ -42,15 +42,15 @@ Returns airspace zones for a bounding box, used by the map overlay and the
 pre-flight safety checks.
 
 - Query: `bbox=minLon,minLat,maxLon,maxLat`.
-- Response: `{ "zones": AirspaceZone[], "configured": boolean }`.
+- Response: `{ "zones": AirspaceZone[], "source": "openaip" | "faa" | "none", "configured": boolean }`.
 - Each `AirspaceZone` is `{ name, restricted, polygon }`, where `polygon` is
-  GeoJSON-style ring coordinates and `restricted` marks prohibited, restricted,
-  danger, no-fly, TRA, or TSA areas.
+  GeoJSON-style ring coordinates and `restricted` marks a hard no-fly zone.
 
 The route reads `OPENAIP_API_KEY` on the server and queries
-[OpenAIP](https://www.openaip.net). With no key, no bounding box, or an upstream
-failure it returns an empty `zones` list so planning still works. See
-**[[Configuration]]**.
+[OpenAIP](https://www.openaip.net) worldwide when it is set. When the key is
+absent or OpenAIP returns nothing, it queries the FAA's keyless public airspace
+layers (US). With no bounding box or neither provider reachable it returns an
+empty `zones` list so planning still works. See **[[Configuration]]**.
 
 ## Auth `POST /api/auth/{action}`
 

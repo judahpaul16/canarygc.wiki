@@ -118,3 +118,8 @@ Support]]**), `mavlink-client.ts` (command wrappers), `path-planning.ts`,
 `safety.ts`, `preflight.ts`, and `geo.ts` (**[[Mission Planning]]**). Modals and
 notifications are created through the `overlays.ts` factory rather than
 per-component instances.
+
+`callouts.ts` subscribes to the telemetry stores and speaks short standardized
+phrases on flight-state transitions (arm and disarm, mode changes, battery, GPS,
+failsafe, link) over the Web Speech API. The audio toggle in the navigation
+gates it and persists to local storage, defaulting on.

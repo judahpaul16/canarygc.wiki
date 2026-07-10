@@ -14,6 +14,7 @@ browser over the network rather than from a desktop GCS on a short-range radio.
 - Plans missions on a 2D map (Leaflet) and a 3D map (MapLibre), with waypoint
   path optimization, airspace overlays, and pre-flight safety validation.
 - Bridges an on-board Raspberry Pi camera to the browser over WebRTC.
+- Speaks audible callouts on flight-state transitions, with an on/off toggle.
 - Serves a customizable dashboard with weather, compass, and stats widgets.
 
 ## Wiki contents
