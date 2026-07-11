@@ -35,8 +35,12 @@ SvelteKit server routes (+server.ts)
 ```
 
 `src/lib/server/mavlink.ts` holds the single open link and the running telemetry
-state. The front end polls `/api/mavlink/heartbeat`, which opens the link on
-first call and returns buffered log lines on later calls. See **[[HTTP API]]**.
+state on a `globalThis` singleton, so dev-server module reloads reuse the open
+connection. A supervisor loop started with the server redials whenever no packet
+has arrived within a few seconds, which keeps the autopilot link alive without a
+browser session and survives silent stalls. The front end polls
+`/api/mavlink/heartbeat` to read state and drain buffered log lines. See
+**[[HTTP API]]**.
 
 ## MAVLink transport
 
