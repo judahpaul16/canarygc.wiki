@@ -45,14 +45,22 @@ an `OptimizeResult` (`actions`, `addedWaypoints`, `movedWaypoints`, `clearedLegs
 airspace and obstacles for the mission area, then applies it.
 
 - The waypoint order is preserved; nothing is reordered.
-- Restricted airspace zones and obstacles taller than a leg's altitude floor are
-  buffered outward by a margin. A leg that would cross a buffered hazard gets
-  detour waypoints inserted along a visibility-graph shortest path over the
-  buffered hazard corners, so the route goes around it.
-- A movement waypoint that sits inside restricted airspace is projected just
-  outside the zone. Takeoff, RTL, land, and loiter keep their position.
-- `addedWaypoints`, `movedWaypoints`, and `clearedLegs` report what changed;
-  `changed` is false when the route already clears every hazard.
+- Vertical hazards are FAA obstacles (Digital Obstacle File) and building
+  footprints with heights from OpenStreetMap (`GET /api/buildings`, Overpass). A
+  leg that would strike one is raised to clear its top plus a margin when the
+  altitude ceiling allows, and routed around with detour waypoints when the
+  hazard is too tall to climb over.
+- Restricted airspace is a legal boundary, so it is always routed around, and a
+  movement waypoint sitting inside restricted airspace is projected just outside
+  it. Takeoff, RTL, land, and loiter keep their position, and landing commands
+  keep their altitude.
+- `addedWaypoints`, `movedWaypoints`, `raisedWaypoints`, and `clearedLegs` report
+  what changed; `changed` is false when the route already clears every hazard.
+
+The map overlays refetch for the visible area as the operator pans (debounced,
+skipped when zoomed far out). The airspace, hazard, and building endpoints sit
+behind an in-memory TTL cache keyed by rounded bounding box, so panning reuses
+recent results instead of hammering the upstream FAA and Overpass APIs.
 
 ## Airspace overlays
 
