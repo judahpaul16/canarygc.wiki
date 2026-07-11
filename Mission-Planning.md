@@ -6,6 +6,26 @@ optimization, airspace overlays, and pre-flight safety validation. The waypoint
 list is a `MissionPlanActions` map (index to `MissionPlanItem`), and each item
 carries a MAVLink command `type`, `lat`, `lon`, and `alt`.
 
+## Autopilot compatibility
+
+The stored plan is autopilot-neutral: each item names a MAVLink command with no
+target stack baked in. `normalizeMission` in `src/lib/mission-commands.ts`
+resolves the plan into wire-ready items for the connected autopilot at upload
+time. ArduPilot runs the full command table. PX4 rewrites commands it lacks to
+an equivalent (`NAV_SPLINE_WAYPOINT` becomes `NAV_WAYPOINT`) and skips the ones
+it cannot run (`NAV_GUIDED_ENABLE`, `CONDITION_*`, `DO_WINCH`, and similar),
+raising one notification per change. The saved plan stays the same, so a mission
+built once uploads to either stack.
+
+## Importing missions
+
+`src/lib/mission-import.ts` reads three formats into the `MissionPlanActions`
+model: QGroundControl `.plan` JSON, the Mission Planner `QGC WPL 110`
+`.waypoints`/`.txt` format, and the app's own exported JSON. MAVLink command
+numbers map back to names through the same table used for upload; QGC
+ComplexItems such as surveys are skipped. The **Import Mission** button in
+mission settings accepts any of these.
+
 ## Geo helpers
 
 `src/lib/geo.ts` holds the shared geometry, all pure functions:
