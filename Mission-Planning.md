@@ -38,23 +38,21 @@ mission settings accepts any of these.
 
 ## Path optimization
 
-`optimizeMissionPath(actions, airspace)` in `src/lib/path-planning.ts` reorders
-the movement waypoints for the shortest route and returns an `OptimizeResult`
-(`actions`, `originalMeters`, `optimizedMeters`, `avoidedCrossings`,
-`reordered`). The **Optimize Path** button in mission settings applies it with
-the cached airspace zones.
+`optimizeMissionPath(actions, airspace, obstacles)` in `src/lib/path-planning.ts`
+routes the mission clear of hazards while keeping the waypoint order, and returns
+an `OptimizeResult` (`actions`, `addedWaypoints`, `movedWaypoints`, `clearedLegs`,
+`changed`). The **Optimize Path** button in mission settings fetches fresh
+airspace and obstacles for the mission area, then applies it.
 
-- Fixed commands (`NAV_TAKEOFF`, `NAV_RETURN_TO_LAUNCH`, `NAV_LAND`,
-  `NAV_LOITER_UNLIM`) keep their slot.
-- Only `NAV_*` movement waypoints are reordered. Non-positional commands (servo,
-  delay, yaw) trail after the movement waypoints.
-- The route is anchored at the first point (usually takeoff), seeded with
-  nearest-neighbor, then improved with 2-opt (up to 20 passes). Each leg that
-  crosses restricted airspace carries a dominant cost penalty, so the search
-  reroutes clear of a no-fly zone when a waypoint order allows and only falls
-  back to raw distance otherwise. `avoidedCrossings` reports how many crossings
-  the reorder removed.
-- Missions with fewer than three movement waypoints are returned unchanged.
+- The waypoint order is preserved; nothing is reordered.
+- Restricted airspace zones and obstacles taller than a leg's altitude floor are
+  buffered outward by a margin. A leg that would cross a buffered hazard gets
+  detour waypoints inserted along a visibility-graph shortest path over the
+  buffered hazard corners, so the route goes around it.
+- A movement waypoint that sits inside restricted airspace is projected just
+  outside the zone. Takeoff, RTL, land, and loiter keep their position.
+- `addedWaypoints`, `movedWaypoints`, and `clearedLegs` report what changed;
+  `changed` is false when the route already clears every hazard.
 
 ## Airspace overlays
 
