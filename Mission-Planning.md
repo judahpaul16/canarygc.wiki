@@ -72,6 +72,19 @@ The map draws airspace for the mission area:
   back to the FAA's keyless public layers (US) otherwise. With neither reachable
   the zone list is empty and the overlay is blank. See **[[Configuration]]**.
 
+## LAANC ceilings and obstacles
+
+`GET /api/hazards` pulls two more keyless FAA layers for the mission's bounding
+box, cached in `ceilingCellsStore` and `obstaclesStore` by `refreshHazards` in
+`src/lib/preflight.ts` and rendered as toggleable 2D overlays:
+
+- The UAS Facility Map grid: each square-mile cell colored by its pre-approved
+  LAANC ceiling, with a popup stating the ceiling in feet and meters and what it
+  authorizes. `src/lib/hazards.ts` holds the types, colors, and popup builders.
+- Digital Obstacle File points (towers, poles, stacks) colored by height, with
+  type and AGL/MSL heights in the popup. When an area holds more obstacles than
+  one query returns, the tallest are kept.
+
 ## Pre-flight safety checks
 
 Starting a mission calls `preflightCheck(actions)`, which resolves `true` only
@@ -84,6 +97,8 @@ when it is safe to launch. It validates every positional waypoint with
 | `minAltitudeM` | 0 | Waypoint altitude below the floor is a blocking error. |
 | `geofenceRadiusM` | 1000 | Waypoint farther than this from home is a blocking error. |
 | airspace | fetched | A waypoint in restricted airspace is a blocking error; controlled airspace is a warning. A leg that crosses restricted airspace is blocked even when both endpoints sit outside it. |
+| LAANC ceiling | fetched | A waypoint above its grid square's ceiling, or inside a 0 ft square, is a warning naming the ceiling and airport. |
+| obstacles | fetched | A leg passing within 100 m of an obstacle taller than the leg floor minus a 10 m clearance is a warning naming the obstacle and the altitude that clears it. |
 
 Home defaults to the live vehicle location when the limits do not set it, and
 the limits live in `safetyLimitsStore`. `validateMission` returns a
