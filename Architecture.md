@@ -115,9 +115,9 @@ Svelte stores under `src/stores` hold shared client state: `authStore`,
 
 Shared client logic lives in `src/lib`: `flight-modes.ts` (**[[Autopilot
 Support]]**), `mavlink-client.ts` (command wrappers), `path-planning.ts`,
-`safety.ts`, `preflight.ts`, and `geo.ts` (**[[Mission Planning]]**). Modals and
-notifications are created through the `overlays.ts` factory rather than
-per-component instances.
+`safety.ts`, `preflight.ts`, `airspace.ts` (airspace popup and colors), and
+`geo.ts` (**[[Mission Planning]]**). Modals and notifications are created through
+the `overlays.ts` factory rather than per-component instances.
 
 `callouts.ts` subscribes to the telemetry stores and speaks short standardized
 phrases on flight-state transitions (arm and disarm, mode changes, battery, GPS,

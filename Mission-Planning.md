@@ -40,8 +40,11 @@ The map draws airspace for the mission area:
 - `refreshAirspace(actions)` in `src/lib/preflight.ts` computes a bounding box
   around the waypoints and home (padded by 0.1 degrees), calls
   `GET /api/airspace`, and caches the zones in `airspaceZonesStore`.
-- The map renders restricted zones and controlled zones as filled polygons, and
-  a map control toggles the layer (`showAirspaceStore`).
+- Both the 2D and 3D maps render restricted zones (red) and controlled zones
+  (amber) as filled polygons; a map control toggles the layer
+  (`showAirspaceStore`). Clicking a zone shows its name, class, altitude band,
+  and operational implication. `src/lib/airspace.ts` builds the popup HTML and
+  holds the shared colors so both maps read the same zones.
 - The endpoint sources zones from OpenAIP worldwide when a key is set, and falls
   back to the FAA's keyless public layers (US) otherwise. With neither reachable
   the zone list is empty and the overlay is blank. See **[[Configuration]]**.
