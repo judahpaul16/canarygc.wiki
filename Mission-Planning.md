@@ -38,19 +38,22 @@ mission settings accepts any of these.
 
 ## Path optimization
 
-`optimizeMissionPath(actions)` in `src/lib/path-planning.ts` reorders the
-movement waypoints for the shortest total route and returns an `OptimizeResult`
-(`actions`, `originalMeters`, `optimizedMeters`, `reordered`). The **Optimize
-Path** button in mission settings applies it.
+`optimizeMissionPath(actions, airspace)` in `src/lib/path-planning.ts` reorders
+the movement waypoints for the shortest route and returns an `OptimizeResult`
+(`actions`, `originalMeters`, `optimizedMeters`, `avoidedCrossings`,
+`reordered`). The **Optimize Path** button in mission settings applies it with
+the cached airspace zones.
 
 - Fixed commands (`NAV_TAKEOFF`, `NAV_RETURN_TO_LAUNCH`, `NAV_LAND`,
   `NAV_LOITER_UNLIM`) keep their slot.
 - Only `NAV_*` movement waypoints are reordered. Non-positional commands (servo,
   delay, yaw) trail after the movement waypoints.
 - The route is anchored at the first point (usually takeoff), seeded with
-  nearest-neighbor, then improved with 2-opt (up to 20 passes) until no swap
-  shortens it. This is deterministic and fast at the waypoint counts a GCS
-  handles.
+  nearest-neighbor, then improved with 2-opt (up to 20 passes). Each leg that
+  crosses restricted airspace carries a dominant cost penalty, so the search
+  reroutes clear of a no-fly zone when a waypoint order allows and only falls
+  back to raw distance otherwise. `avoidedCrossings` reports how many crossings
+  the reorder removed.
 - Missions with fewer than three movement waypoints are returned unchanged.
 
 ## Airspace overlays
@@ -80,7 +83,7 @@ when it is safe to launch. It validates every positional waypoint with
 | `maxAltitudeM` | 120 | Waypoint altitude above the ceiling is a blocking error. |
 | `minAltitudeM` | 0 | Waypoint altitude below the floor is a blocking error. |
 | `geofenceRadiusM` | 1000 | Waypoint farther than this from home is a blocking error. |
-| airspace | fetched | A waypoint in restricted airspace is a blocking error; controlled airspace is a warning. |
+| airspace | fetched | A waypoint in restricted airspace is a blocking error; controlled airspace is a warning. A leg that crosses restricted airspace is blocked even when both endpoints sit outside it. |
 
 Home defaults to the live vehicle location when the limits do not set it, and
 the limits live in `safetyLimitsStore`. `validateMission` returns a
