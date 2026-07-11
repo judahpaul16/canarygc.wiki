@@ -56,25 +56,31 @@ front end.
 Auth uses Lucia sessions backed by SQLite. `src/hooks.server.ts` gates every
 request:
 
-- Public pages: `/`, `/login`, `/register`.
+- Public pages: `/`, `/login`, `/register`, `/forgot-password`, `/reset-password`.
 - Public API prefix: `/api/auth/`.
 - Any other page without a valid session redirects to `/login`.
 - Any other API route without a valid session returns `401`.
 
 A session cookie is set on login and register and invalidated on logout. The
 first registered account is the only account: register returns `403` once a user
-exists, which makes the station single-operator by default.
+exists, which makes the station single-operator by default. The operator account
+carries an email; `/api/auth/forgot` mails a hashed, one-hour reset token over
+SMTP and `/api/auth/reset` sets a new password and invalidates existing sessions.
 
 ## Database schema
 
-`src/lib/server/db.ts` creates the schema on first boot, so a fresh deployment
-needs only a writable directory for the database file (`DATABASE_PATH`).
+`src/lib/server/db.ts` runs ordered migrations tracked by SQLite's
+`PRAGMA user_version`, so a fresh deployment needs only a writable directory for
+the database file (`DATABASE_PATH`). Each migration applies in one transaction
+that bumps the version last; new schema changes append to the list rather than
+editing a shipped migration.
 
 ```sql
 CREATE TABLE user (
     id TEXT NOT NULL PRIMARY KEY,
     username TEXT NOT NULL UNIQUE,
-    password_hash TEXT NOT NULL
+    password_hash TEXT NOT NULL,
+    email TEXT
 );
 
 CREATE TABLE session (
@@ -89,9 +95,22 @@ CREATE TABLE mission (
     actions TEXT NOT NULL,
     isLoaded BOOLEAN NOT NULL
 );
+
+CREATE TABLE password_reset (
+    token_hash TEXT NOT NULL PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    expires_at INTEGER NOT NULL
+);
+
+CREATE TABLE app_setting (
+    key TEXT NOT NULL PRIMARY KEY,
+    value TEXT NOT NULL
+);
 ```
 
-The `mission.actions` column stores the waypoint list as JSON.
+The `mission.actions` column stores the waypoint list as JSON. `app_setting` is a
+key-value store for integration settings (SMTP, airspace API keys) and alert
+preferences.
 
 ## Pages
 
@@ -101,9 +120,12 @@ The `mission.actions` column stores the waypoint list as JSON.
 | `/dashboard` | Telemetry widgets, controls, camera feed |
 | `/mission-planner` | Map, waypoint editor, path optimization, safety |
 | `/parameters` | Read and write autopilot parameters |
+| `/integrations` | SMTP, airspace API keys, operator email |
+| `/alerts` | Telemetry alert types and recipient |
 | `/event-log` | MAVLink log stream |
 | `/notifications` | Notification history |
 | `/login`, `/register` | Auth |
+| `/forgot-password`, `/reset-password` | Password reset over SMTP |
 | `/version` | Build info (release tag, commit, build time) |
 
 ## Front-end state
@@ -123,3 +145,9 @@ the `overlays.ts` factory rather than per-component instances.
 phrases on flight-state transitions (arm and disarm, mode changes, battery, GPS,
 failsafe, link) over the Web Speech API. The audio toggle in the navigation
 gates it and persists to local storage, defaulting on.
+
+`alerts.ts` watches the same transitions and, for the alert types enabled under
+`/alerts`, posts the live telemetry to `/api/alerts/notify`, which emails the
+operator through the SMTP mailer (`src/lib/server/mailer.ts`) using the
+integration settings (`src/lib/server/settings.ts`). `alert-types.ts` is the
+shared catalog of alert ids, labels, and the telemetry payload shape.
