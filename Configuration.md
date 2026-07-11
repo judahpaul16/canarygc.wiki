@@ -23,3 +23,13 @@ pre-flight airspace checks. It reads two providers:
 
 See **[[Mission Planning]]** for how the zones drive the overlay and the
 pre-flight checks.
+
+## Map tiles
+
+The 2D map picks its basemap per view from settings resolved by
+`/api/map-config`. A **MapTiler API key** (Integrations, or `MAPTILER_KEY`)
+selects MapTiler's rich dark basemap and a labeled hybrid satellite; without a
+key the map falls back to OpenStreetMap, CARTO Dark Matter, and Google hybrid.
+Each mode (light, dark, satellite) accepts a custom XYZ tile URL override, chosen
+from a preset dropdown of free sources or typed in. The map swaps between the
+light and dark basemap when the theme toggles, and satellite is the default view.
