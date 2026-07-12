@@ -71,6 +71,11 @@ skipped when zoomed far out). The airspace, hazard, and building endpoints sit
 behind an in-memory TTL cache keyed by rounded bounding box, so panning reuses
 recent results instead of hammering the upstream FAA and Overpass APIs.
 
+The four air-hazard overlays (airspace, LAANC ceilings, obstacles, and live
+traffic) start off and enable themselves once the connected vehicle reports an
+air vehicle type; for rovers, boats, and submarines they stay off but remain
+toggleable from the map controls.
+
 ## Airspace overlays
 
 The map draws airspace for the mission area:
