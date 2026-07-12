@@ -52,6 +52,21 @@ absent or OpenAIP returns nothing, it queries the FAA's keyless public airspace
 layers (US). With no bounding box or neither provider reachable it returns an
 empty `zones` list so planning still works. See **[[Configuration]]**.
 
+## Map data `GET /api/{hazards,buildings,traffic,map-config}`
+
+Overlay and basemap data for the maps; the area endpoints take
+`bbox=minLon,minLat,maxLon,maxLat` and sit behind a short in-memory TTL cache
+keyed by rounded box.
+
+- `GET /api/hazards?bbox=` returns LAANC ceiling grid cells and Digital
+  Obstacle File points from the FAA's keyless layers.
+- `GET /api/buildings?bbox=` returns building footprints with heights from
+  OpenStreetMap Overpass.
+- `GET /api/traffic?bbox=` returns nearby aircraft from keyless community
+  ADS-B feeds (adsb.lol, then adsb.fi).
+- `GET /api/map-config` returns the resolved basemap tile URLs, attributions,
+  and the MapTiler key when one is configured.
+
 ## Auth `POST /api/auth/{action}`
 
 | Action | Body / state | Behavior |

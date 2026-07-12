@@ -6,6 +6,15 @@ optimization, airspace overlays, and pre-flight safety validation. The waypoint
 list is a `MissionPlanActions` map (index to `MissionPlanItem`), and each item
 carries a MAVLink command `type`, `lat`, `lon`, and `alt`.
 
+One map instance serves the whole app: it renders from the layout as a
+full-viewport background on every page, and pages register screen rects for it
+to frame (`src/lib/map-window.ts`, `mapWindowStore`). The planner's map cell is
+the full interactive window (editing, overlays, the type toggle), the dashboard
+mini-map is the reduced one, and fullscreen expands the same instance with the
+live-feed and manual-control docks. Everything outside the active window is
+dimmed and click-blocked, and the page shell and Controls card are redrawn
+around the window so the panels keep their surfaces.
+
 ## Autopilot compatibility
 
 The stored plan is autopilot-neutral: each item names a MAVLink command with no
@@ -90,6 +99,17 @@ box, cached in `ceilingCellsStore` and `obstaclesStore` by `refreshHazards` in
 - Digital Obstacle File points (towers, poles, stacks) colored by height, with
   type and AGL/MSL heights in the popup. When an area holds more obstacles than
   one query returns, the tallest are kept.
+
+## Live air traffic
+
+`GET /api/traffic` returns nearby aircraft for a bounding box from keyless
+community ADS-B feeds (adsb.lol, then adsb.fi), cached per area for five
+seconds. While the plane-icon toggle is on, the layer polls every five seconds
+and merges `ADSB_VEHICLE` reports from the vehicle's own receiver
+(`src/stores/trafficStore.ts`); contacts expire fifteen seconds after their
+last update. Markers rotate to each aircraft's track and open a popup with
+callsign, altitude, speed, track, and source. Leaving the planner clears the
+traffic toggle along with the airspace, ceiling, and obstacle overlays.
 
 ## Pre-flight safety checks
 
