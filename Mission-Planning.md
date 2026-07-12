@@ -15,6 +15,19 @@ live-feed and manual-control docks. Everything outside the active window is
 dimmed and click-blocked, and the page shell and Controls card are redrawn
 around the window so the panels keep their surfaces.
 
+The map toggles (view lock, the overlay controls, and the
+street/satellite/3D selection) persist in `sessionStorage`
+(`src/lib/session-persisted.ts`), so a reload within the browser session
+restores them. Both maps render the same feature set: mission paths and
+markers, the vehicle marker, and the airspace, ceiling, obstacle, and traffic
+overlays, with mission features stacked above the overlay layers. Clicking any
+feature on either map opens the combined feature modal; the 3D map hit-tests
+through the MapLibre camera projection so pitch and bearing keep the same
+pixel tolerance. Spline waypoint legs draw the curved hermite path ArduPilot
+flies (`src/lib/spline-path.ts`, a port of AC_WPNav's spline solution with its
+neighbor-derived tangents and overshoot clamp); when PX4 is connected the legs
+stay straight, matching the `NAV_WAYPOINT` substitution on upload.
+
 ## Autopilot compatibility
 
 The stored plan is autopilot-neutral: each item names a MAVLink command with no
@@ -74,7 +87,10 @@ recent results instead of hammering the upstream FAA and Overpass APIs.
 The four air-hazard overlays (airspace, LAANC ceilings, obstacles, and live
 traffic) start off and enable themselves once the connected vehicle reports an
 air vehicle type; for rovers, boats, and submarines they stay off but remain
-toggleable from the map controls.
+toggleable from the map controls. A toggle the operator sets by hand wins over
+the auto-enable and is remembered for the browser session. Off the planner the
+overlay layers hide while the toggle states hold, and returning to the planner
+redraws and refetches whatever is enabled.
 
 ## Airspace overlays
 
@@ -96,7 +112,7 @@ The map draws airspace for the mission area:
 
 `GET /api/hazards` pulls two more keyless FAA layers for the mission's bounding
 box, cached in `ceilingCellsStore` and `obstaclesStore` by `refreshHazards` in
-`src/lib/preflight.ts` and rendered as toggleable 2D overlays:
+`src/lib/preflight.ts` and rendered as toggleable overlays on both maps:
 
 - The UAS Facility Map grid: each square-mile cell colored by its pre-approved
   LAANC ceiling, with a popup stating the ceiling in feet and meters and what it
@@ -112,9 +128,8 @@ community ADS-B feeds (adsb.lol, then adsb.fi), cached per area for five
 seconds. While the plane-icon toggle is on, the layer polls every five seconds
 and merges `ADSB_VEHICLE` reports from the vehicle's own receiver
 (`src/stores/trafficStore.ts`); contacts expire fifteen seconds after their
-last update. Markers rotate to each aircraft's track and open a popup with
-callsign, altitude, speed, track, and source. Leaving the planner clears the
-traffic toggle along with the airspace, ceiling, and obstacle overlays.
+last update. Markers on both maps rotate to each aircraft's track and open the
+combined feature modal with callsign, altitude, speed, track, and source.
 
 ## Pre-flight safety checks
 
