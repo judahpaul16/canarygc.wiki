@@ -8,10 +8,11 @@ carries a MAVLink command `type`, `lat`, `lon`, and `alt`.
 
 One map instance serves the whole app: it renders from the layout as a
 full-viewport background on every page, and pages register screen rects for it
-to frame (`src/lib/map-window.ts`, `mapWindowStore`). The planner's map cell is
-the full interactive window (editing, overlays, the type toggle), the dashboard
-mini-map is the reduced one, and fullscreen expands the same instance with the
-live-feed and manual-control docks. Everything outside the active window is
+to frame (`src/lib/map-window.ts`, `mapWindowStore`). Every interactive window
+edits the plan: double-click adds a waypoint and markers drag. The planner's
+map cell carries the full chrome (overlay controls, the type toggle), the
+dashboard mini-map the reduced set, and fullscreen expands the same instance
+with the live-feed and manual-control docks. Everything outside the active window is
 dimmed and click-blocked, and the page shell and Controls card are redrawn
 around the window so the panels keep their surfaces.
 
