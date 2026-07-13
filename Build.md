@@ -28,11 +28,20 @@ autopilot with no extra radio.
 The Arducam sits on the Pi's CSI port and feeds the WebRTC live feed through
 MediaMTX. See [[Configuration]] for the camera-source options.
 
+## Betaflight stack
+
+Alongside the Pixhawk, the station connects to a Betaflight flight-controller
+stack, an HGLRC XJB F428. A Betaflight board speaks the MultiWii Serial
+Protocol (MSP) rather than MAVLink, so the app reaches it through
+`MSP_SERIAL_PATH` for telemetry and for firmware detection and flashing. See
+[[Firmware]] for flashing and board autodetect and [[Configuration]] for the
+MSP link.
+
 ## Reaching the drone over cellular
 
 Most cellular carriers place a subscriber behind carrier-grade NAT (CG-NAT): the
 SIM shares one public address with many others and the carrier drops inbound
 connections, so a browser cannot open a session to the Pi. A public-IP SIM, such
-as the one from Simbase, assigns the Pi its own reachable address. With it, the
+as the one from [Simbase](https://simbase.com/), assigns the Pi its own reachable address. With it, the
 station is a plain web page the operator opens from any browser over the
 cellular link, with no VPN or relay in between.
