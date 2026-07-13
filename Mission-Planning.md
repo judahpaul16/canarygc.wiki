@@ -29,6 +29,58 @@ flies (`src/lib/spline-path.ts`, a port of AC_WPNav's spline solution with its
 neighbor-derived tangents and overshoot clamp); when PX4 is connected the legs
 stay straight, matching the `NAV_WAYPOINT` substitution on upload.
 
+## Mission patterns
+
+`src/lib/mission-patterns.ts` generates waypoints for two patterns, both
+appended to the plan through the same seeding path as a double-clicked
+waypoint (hidden home slot plus a takeoff when the plan has none):
+
+- **Survey**: the planner collects polygon corner clicks on the map
+  (double-click finishes, Escape cancels), then a prompt takes transect
+  spacing, grid angle from north, and altitude, and lays serpentine transects
+  across the area. Each transect's entry and exit come from intersecting the
+  polygon with lines stacked along the grid normal.
+- **Orbit**: one click sets the center, then a prompt takes radius, waypoint
+  count, altitude, and direction, and rings the center starting north,
+  closing back on the first point.
+
+Both start from the pattern buttons in the plan header (`MissionPlan.svelte`),
+which groups the plan-authoring tools (survey, orbit, optimize path) beside
+the flight controls; the in-progress capture previews as yellow markers and a
+dashed outline. The settings column keeps the mission-library actions: home
+location, manage, save and load, clear, import, and export.
+
+## Gamepad flight
+
+The dashboard Controls card carries a gamepad toggle in its top-right
+corner, and the fullscreen manual-control dock carries the same toggle; both
+drive one shared session (`src/lib/gamepad-session.ts`). With no gamepad
+visible to the browser, the toggle opens a connect dialog that walks the
+USB-or-Bluetooth pairing and press-any-button steps, then previews the
+detected pad's live sticks and buttons before flight starts.
+
+While enabled, `src/lib/gamepad-control.ts` maps the first connected
+standard-layout gamepad onto MAVLink `MANUAL_CONTROL` axes (Mode 2: left
+stick throttle and yaw, right stick pitch and roll, 8% deadzone rescaled)
+and streams frames at 20 Hz through `/api/mavlink/manual_control`. Pitch,
+roll, and yaw span -1000..1000; thrust spans 0..1000 with 500 at stick
+center, because ArduPilot maps it onto the throttle channel's 0..1000
+override (and drops frames with negative thrust) while PX4 computes
+throttle as `(z / 1000) * 2 - 1`, so a centered stick hovers on both.
+
+The session manages the mode transitions around the stream. Enabling it in
+flight switches the vehicle to its stick-flying mode once the autopilot is
+receiving input: Position mode on PX4, Loiter on ArduPilot, both of which
+hold position on centered sticks; a running mission pauses with the mode
+change and resumes from Start/Resume Mission. When the stream ends, on
+toggle or gamepad disconnect, the session immediately hands the vehicle to
+an autonomous hold (Hold on PX4, GUIDED position hold on ArduPilot) so it
+never sits in a pilot mode waiting for input that stopped. If the app's own
+link to the vehicle dies instead, the autopilot's RC and GCS loss failsafes
+govern; on ArduPilot, `MANUAL_CONTROL` rides RC overrides, which expire
+after `RC_OVERRIDE_TIME` (3 s default), so a joystick-only vehicle with no
+RC receiver should have its radio failsafe configured deliberately.
+
 ## Autopilot compatibility
 
 The stored plan is autopilot-neutral: each item names a MAVLink command with no
