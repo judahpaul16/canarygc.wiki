@@ -31,7 +31,7 @@ stay straight, matching the `NAV_WAYPOINT` substitution on upload.
 
 ## Mission patterns
 
-`src/lib/mission-patterns.ts` generates waypoints for two patterns, both
+`src/lib/mission-patterns.ts` generates waypoints for five patterns, each
 appended to the plan through the same seeding path as a double-clicked
 waypoint (hidden home slot plus a takeoff when the plan has none):
 
@@ -43,9 +43,20 @@ waypoint (hidden home slot plus a takeoff when the plan has none):
 - **Orbit**: one click sets the center, then a prompt takes radius, waypoint
   count, altitude, and direction, and rings the center starting north,
   closing back on the first point.
+- **Corridor**: clicks trace a path (double-click finishes), then a prompt
+  takes corridor width, lane spacing, and altitude, and lays parallel
+  serpentine lanes offset perpendicular to the path, for a road or shoreline
+  sweep.
+- **Search**: one click drops the datum (a last-known point), then a prompt
+  takes track spacing, leg count, altitude, and direction, and walks an
+  expanding square whose legs grow by the spacing every two turns.
+- **Structure scan**: one click sets the center, then a prompt takes radius,
+  waypoints per ring, base altitude, layer count, and height per layer, and
+  stacks orbit rings that spiral up a tower or facade, alternating direction
+  each layer.
 
-Both start from the pattern buttons in the plan header (`MissionPlan.svelte`),
-which groups the plan-authoring tools (survey, orbit, optimize path) beside
+They start from the pattern buttons in the plan header (`MissionPlan.svelte`),
+which groups the plan-authoring tools (the patterns plus optimize path) beside
 the flight controls; the in-progress capture previews as yellow markers and a
 dashed outline. The settings column keeps the mission-library actions: home
 location, manage, save and load, clear, import, and export.
@@ -94,12 +105,18 @@ built once uploads to either stack.
 
 ## Importing missions
 
-`src/lib/mission-import.ts` reads three formats into the `MissionPlanActions`
+`src/lib/mission-import.ts` reads six formats into the `MissionPlanActions`
 model: QGroundControl `.plan` JSON, the Mission Planner `QGC WPL 110`
-`.waypoints`/`.txt` format, and the app's own exported JSON. MAVLink command
-numbers map back to names through the same table used for upload; QGC
-ComplexItems such as surveys are skipped. The **Import Mission** button in
-mission settings accepts any of these.
+`.waypoints`/`.txt` format, the app's own exported JSON, a Google Earth `.kml`
+or `.kmz`, and a plain coordinate `.csv`. MAVLink command numbers map back to
+names through the same table used for upload, and QGC ComplexItems such as
+surveys are skipped. KML pulls `lon,lat,alt` tuples from every `<coordinates>`
+block or `<gx:Track>`; a `.kmz` is unzipped from its ZIP central directory and
+inflated with the platform `DecompressionStream` before the KML reader runs;
+CSV maps latitude, longitude, and altitude columns by header name or reads a
+headerless file in that column order. The **Import Mission** button in mission
+settings accepts any of these, and `readMissionFile` routes the picked file to
+the right reader (bytes for `.kmz`, text otherwise).
 
 ## Geo helpers
 

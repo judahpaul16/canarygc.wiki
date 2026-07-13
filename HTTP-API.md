@@ -95,6 +95,16 @@ Firmware catalogs and flashing. See **[[Firmware]]**.
   or `{ source: "ardupilot" | "px4", url }` (serial bootloader), and returns
   `{ success, output }`.
 
+## AI PID tuning `POST /api/ai/pid-tune`
+
+Takes `{ model, pids, vibration, attitude }`: the connected autopilot string, the
+current PID gains, and the latest vibration and attitude telemetry. Builds a
+prompt and calls the OpenAI-compatible endpoint configured in Integrations (key,
+base URL, and model), then returns `{ summary, recommendations }` where each
+recommendation is `{ param_id, current, suggested, reason }`. Returns `400` when
+no key is configured or no gains are supplied, and `502` when the provider is
+unreachable or its reply cannot be parsed. See **[[Configuration]]**.
+
 ## Auth `POST /api/auth/{action}`
 
 | Action | Body / state | Behavior |
