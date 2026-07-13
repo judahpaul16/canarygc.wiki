@@ -67,6 +67,34 @@ keyed by rounded box.
 - `GET /api/map-config` returns the resolved basemap tile URLs, attributions,
   and the MapTiler key when one is configured.
 
+## Flight controller `GET /api/msp/{type}`, `POST /api/msp/reboot-bootloader`
+
+MultiWii Serial Protocol access to a connected Betaflight or INAV board, opt-in
+through `MSP_SERIAL_PATH`. See **[[Firmware]]**.
+
+- `GET /api/msp/status` returns `{ configured }`.
+- `GET /api/msp/detect` returns `{ variant, firmware, version, apiVersion }`, or
+  `503` with `{ error }` when no board answers.
+- `GET /api/msp/telemetry` returns `{ attitude, gps, analog, altitude }`.
+- `POST /api/msp/reboot-bootloader` drops the board into DFU mode.
+
+## Firmware `GET /api/firmware/{betaflight,inav,ardupilot,px4}`, `POST /api/firmware/flash`
+
+Firmware catalogs and flashing. See **[[Firmware]]**.
+
+- `GET /api/firmware/betaflight` returns `{ targets, releases }` from
+  `build.betaflight.com`.
+- `GET /api/firmware/inav` returns recent INAV releases with their per-target
+  hex list.
+- `GET /api/firmware/ardupilot` returns the latest stable board list per
+  vehicle type from the ArduPilot manifest.
+- `GET /api/firmware/px4` returns recent PX4 releases with their per-board
+  `.px4` list.
+- `POST /api/firmware/flash` takes one of `{ source: "inav", tag, target }`,
+  `{ source: "betaflight", release, target }`, `{ source: "hex", hex }` (DFU),
+  or `{ source: "ardupilot" | "px4", url }` (serial bootloader), and returns
+  `{ success, output }`.
+
 ## Auth `POST /api/auth/{action}`
 
 | Action | Body / state | Behavior |
