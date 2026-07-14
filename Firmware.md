@@ -55,10 +55,11 @@ rather than an empty-battery 0%.
 
 The parameters page notes that Betaflight and INAV expose their settings over
 MSP and the Configurator, not the MAVLink parameter protocol. The flight controls
-are protocol-agnostic: the same takeoff, mission-run, and stop buttons run the
-autopilot's own mission on MAVLink and fly the plan by companion guidance on an
-MSP board (see below). The takeoff control offers takeoff whenever the vehicle is
-disarmed or in standby and landing only once it is armed.
+are firmware-agnostic: the same takeoff, mission-run, and stop buttons run a
+MAVLink autopilot's own mission, run INAV's own onboard mission over MSP, and fly
+the plan by companion guidance on Betaflight (see below). The takeoff control
+offers takeoff whenever the vehicle is disarmed or in standby and landing only
+once it is armed.
 
 The gamepad and the sensor-calibration page are agnostic the same way. Gamepad
 sticks stream as `MANUAL_CONTROL` on MAVLink and as `MSP_SET_RAW_RC` on an MSP
@@ -78,16 +79,17 @@ uplink drop does not lose the alert.
 | --- | --- | --- | --- |
 | Telemetry, HUD, compass, live feed | yes | yes | yes |
 | Autonomous waypoint missions | onboard | onboard, uploaded over MSP | none in firmware |
-| Fly a plan from the station | autopilot mission | companion guidance | companion guidance |
+| Fly a plan from the station | autopilot mission | onboard mission over MSP | companion guidance |
 | Manual gamepad flight | `MANUAL_CONTROL` | `MSP_SET_RAW_RC` | `MSP_SET_RAW_RC` |
 | Position-hold without GPS | with optical flow or VIO | with optical flow | with optical flow |
 | Sensor calibration | MAVLink | `MSP_ACC`/`MSP_MAG` | `MSP_ACC`/`MSP_MAG` |
 | Vehicle parameters page | MAVLink params | Configurator/CLI | Configurator/CLI |
 | Email alerts with coordinates | yes | yes | yes |
 
-Companion guidance needs a position fix; with no GPS or optical-flow estimate the
-station cannot fly to coordinates, so guidance refuses up front and the gamepad
-is the manual path.
+Both an INAV mission and Betaflight companion guidance need a position fix: INAV
+navigates onboard and the station steers Betaflight, and neither can fly to
+coordinates without one, so each refuses up front when no fix is present and the
+gamepad is the manual path.
 
 ## INAV missions
 
@@ -109,14 +111,39 @@ when an INAV board is connected and to the MAVLink upload otherwise. INAV holds
 the uploaded mission in RAM and flies it once the vehicle is armed and in NAV WP
 mode.
 
+### Launching an INAV mission from the station
+
+INAV has no MSP command to set a flight mode; a mode turns on only while its aux
+channel sits inside a configured range. So the Start and Takeoff controls engage a
+mission the way a transmitter switch would. `src/lib/inav-mission.ts` reads the
+board's mode ranges (`MSP_MODE_RANGES` with the box tables `MSP_BOXNAMES` and
+`MSP_BOXIDS`, requested over MSP v2 since the box-name table exceeds the MSP v1
+size byte), finds the aux channels for ARM and NAV WP, and plans an RC frame that
+holds both inside their windows with the sticks centered and throttle low; when a
+board has no aux assignment for those modes the station assigns spare channels for
+the flight over `MSP_SET_MODE_RANGE`, which INAV applies to its running config and
+reverts on the next power cycle. `src/lib/server/inav-mission.ts` confirms a GPS
+fix, writes any assignments, and streams the frame with `MSP_SET_RAW_RC` (200) at
+10 Hz. INAV arms, auto-takes-off, flies the waypoints, and runs the end action
+itself; a deadman heartbeat stops the stream if the station goes quiet, handing
+the craft to INAV's own return-to-home failsafe. Takeoff uploads a single waypoint
+overhead at the requested altitude and engages it, the MSP counterpart of a MAVLink
+`NAV_TAKEOFF`. The routes are `POST /api/msp/inav_mission_start`, `inav_takeoff`,
+`inav_stop`, `inav_heartbeat`, and `GET /api/msp/inav_status`.
+
+The station drives the mode channels over MSP RC override, so the flight controller
+must accept it: set the receiver to MSP or enable the MSP RC OVERRIDE mode so the
+`MSP_SET_RAW_RC` channels reach the flight modes.
+
 ## Companion guidance (MSP boards)
 
 Betaflight has no onboard waypoint navigation; its own GPS autonomy is GPS Rescue
-(return to home). To fly a plan on an MSP board the station runs the navigation
-loop itself and steers the board over MSP RC override, using the flight
+(return to home). To fly a plan on a Betaflight board the station runs the
+navigation loop itself and steers the board over MSP RC override, using the flight
 controller as the inner-loop stabilizer. The dashboard and mission-planner Start
-control routes here for any connected MSP board (Betaflight or INAV) and to the
-autopilot's own mission on MAVLink, so the buttons are the same across firmware.
+control routes here for a connected Betaflight board, to INAV's own onboard mission
+over MSP, and to the autopilot's own mission on MAVLink, so the buttons are the same
+across firmware.
 `src/lib/msp-guidance.ts` holds the pure
 control law: `computeGuidance` drives the GPS velocity vector toward the next
 waypoint and expresses the error as body-frame lean, mapped to roll, pitch, and
@@ -140,8 +167,7 @@ the active waypoint and range and carries a prominent stop from any page. Guidan
 takes over an already-airborne craft that is armed and in Angle plus Altitude
 Hold; the transmitter stays the kill switch, and the channel directions in the
 config are defaulted to the common Betaflight AETR setup and must be bench-tested
-per airframe. On INAV the same board also accepts a native waypoint mission over
-MSP through Save & Load, flown from the transmitter in NAV WP mode.
+per airframe.
 
 ## Firmware catalogs
 
