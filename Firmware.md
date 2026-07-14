@@ -63,9 +63,14 @@ once it is armed.
 
 The gamepad and the sensor-calibration page are agnostic the same way. Gamepad
 sticks stream as `MANUAL_CONTROL` on MAVLink and as `MSP_SET_RAW_RC` on an MSP
-board, so a no-GPS Betaflight flies by stick with no position estimate needed;
-`src/lib/manual-transport.ts` picks the transport, and on MAVLink the stick mode
-engages automatically once the vehicle arms. The calibration page runs
+board, so a no-GPS Betaflight or INAV craft flies by stick with no position
+estimate needed; `src/lib/manual-transport.ts` picks the transport, and on MAVLink
+the stick mode engages automatically once the vehicle arms. A station-only MSP
+craft has no transmitter, so the station is its receiver: `src/lib/server/msp-manual.ts`
+sets the board's `receiver_type` to MSP so the sticks reach the flight controller,
+resolves the aux channel that arms from the mode ranges, and holds that channel low
+then high to arm once the throttle is down. The gamepad control confirms the props
+are clear before arming an MSP board. The calibration page runs
 `MSP_ACC_CALIBRATION` (accelerometer, held level) and `MSP_MAG_CALIBRATION`
 (compass, rotated through all axes) on an MSP board and the autopilot's own
 calibration commands on MAVLink. Email alerts (failsafe, emergency, a crash
