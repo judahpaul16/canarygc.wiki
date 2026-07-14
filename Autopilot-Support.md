@@ -57,6 +57,25 @@ The autopilot is chosen from the vehicle model string in telemetry:
 - `isAutoLabel(label)` and `isGuidedLabel(label)` classify a decoded label as
   "mission running" or "hold" across both families, which the mission-progress
   and control gates rely on.
+- `isAirVehicle(type)`, `isSubmarine(type)`, and `isGroundOrSurface(type)`
+  classify the vehicle from its `MAV_TYPE` name so the dashboard shows the right
+  vertical control.
+
+## Vehicle-class controls
+
+The dashboard go-to control adapts to the vehicle class:
+
+- Air vehicles get **Go to Altitude** with Altitude Up and Down. Each targets a
+  local-NED height in GUIDED (`set_position_local`).
+- Submarines get **Go to Depth** with Ascend and Descend. Depth is an altitude
+  below the surface, commanded in ArduSub's ALT_HOLD depth-hold mode as a
+  `SET_POSITION_TARGET_GLOBAL_INT` with lat/lon masked and a negative altitude
+  (`set_depth`), so the sub holds depth on its barometer without a horizontal
+  position source.
+- Rovers and boats move only in the surface plane, so they show no vertical
+  control.
+
+Max Speed sends `DO_CHANGE_SPEED` as a groundspeed setpoint across every class.
 
 ## Adding an autopilot
 

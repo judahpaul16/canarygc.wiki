@@ -11,11 +11,15 @@ operation.
 
 | Type | Headers | Behavior |
 | --- | --- | --- |
+| `reconnect` | none | Forces the server to re-dial the autopilot link. |
 | `heartbeat` | none | Opens the link on the first call, then polls status. Returns buffered log lines as JSON, or `503` when none are available. |
 | `send_command` | `command`, `params` (comma-separated), `useArduPilotMega`, `useCmdLong` | Sends a MAVLink command. `400` when `command` is missing. |
+| `manual_control` | `x`, `y`, `z`, `r`, `buttons` | Streams one gamepad frame as `MANUAL_CONTROL`. |
 | `clear_mission` | none | Clears all mission items on the autopilot. |
 | `load_mission` | `actions` (JSON map of index to mission item) | Uploads the mission, pacing items by 250 ms. `400` when `actions` is missing. |
+| `set_origin` | `lat`, `lon`, `alt` | Sets the global origin and home to a manual point so a vehicle with no GPS holds a local position (`SET_GPS_GLOBAL_ORIGIN` + `DO_SET_HOME`). `400` on non-numeric input. |
 | `set_position_local` | `x`, `y`, `z` | Commands a local-frame position (ArduPilot). `400` on non-numeric input. |
+| `set_depth` | `depth` | Commands a submarine's depth-hold target as meters below the surface (ArduSub, `SET_POSITION_TARGET_GLOBAL_INT` with lat/lon masked). `400` on non-numeric `depth`. |
 | `request_params` | none | Requests the full parameter set from the autopilot. |
 | `write_param` | `id`, `value`, `type` | Writes one parameter. `id` is null-padded to 16 characters per the MAVLink parameter protocol. `400` on non-numeric `value` or `type`. |
 
