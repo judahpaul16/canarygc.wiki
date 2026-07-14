@@ -33,7 +33,10 @@ stay straight, matching the `NAV_WAYPOINT` substitution on upload.
 
 `src/lib/mission-patterns.ts` generates waypoints for five patterns, each
 appended to the plan through the same seeding path as a double-clicked
-waypoint (hidden home slot plus a takeoff when the plan has none):
+waypoint. That path brackets the mission automatically: a hidden home slot and
+a takeoff open it, and a return-to-launch closes it, both added when absent, so
+new waypoints land between the takeoff and the return and the vehicle comes home
+instead of holding at the last point.
 
 - **Survey**: the planner collects polygon corner clicks on the map
   (double-click finishes, Escape cancels), then a prompt takes transect
@@ -219,6 +222,11 @@ when it is safe to launch. It validates every positional waypoint with
 Home defaults to the live vehicle location when the limits do not set it, and
 the limits live in `safetyLimitsStore`. `validateMission` returns a
 `SafetyViolation[]`; `hasBlockingViolation` reports whether any is a hard error.
+`formatViolations` renders them for the modal, collapsing repeated per-waypoint
+entries that share a predicate (every waypoint inside one airspace zone, or in a
+0 ft grid) into a single line with the waypoint range, so a long mission through
+one zone reads as `Waypoints 7-15 inside controlled airspace: ATLANTA CLASS E4`
+rather than one line each.
 
 Behavior at launch:
 

@@ -7,11 +7,14 @@ set of intent-level modes.
 
 ## Intent modes
 
-The UI and mission logic use five modes:
+The UI and mission logic use six modes:
 
 ```ts
-type FlightMode = 'GUIDED' | 'AUTO' | 'RTL' | 'LOITER' | 'LAND';
+type FlightMode = 'GUIDED' | 'AUTO' | 'RTL' | 'LOITER' | 'LAND' | 'POSCTL';
 ```
+
+`POSCTL` is the stick-flying position hold that gamepad control switches into
+(Position mode on PX4, Loiter on ArduPilot).
 
 ## Strategy interface
 
