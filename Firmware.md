@@ -53,11 +53,41 @@ satellites, altitude, battery, and arm state feed the same stores the MAVLink
 path uses. A board with no battery sensor reports 0 V, which shows as no reading
 rather than an empty-battery 0%.
 
-The parameters page shows a note in place of the table because Betaflight and
-INAV expose their settings over MSP and the Configurator CLI, not the MAVLink
-parameter protocol. The dashboard's takeoff, land, and mission-run buttons speak
-MAVLink and apply to ArduPilot and PX4; the takeoff/land control offers takeoff
-whenever the vehicle is disarmed or in standby and landing only once it is armed.
+The parameters page notes that Betaflight and INAV expose their settings over
+MSP and the Configurator, not the MAVLink parameter protocol. The flight controls
+are protocol-agnostic: the same takeoff, mission-run, and stop buttons run the
+autopilot's own mission on MAVLink and fly the plan by companion guidance on an
+MSP board (see below). The takeoff control offers takeoff whenever the vehicle is
+disarmed or in standby and landing only once it is armed.
+
+The gamepad and the sensor-calibration page are agnostic the same way. Gamepad
+sticks stream as `MANUAL_CONTROL` on MAVLink and as `MSP_SET_RAW_RC` on an MSP
+board, so a no-GPS Betaflight flies by stick with no position estimate needed;
+`src/lib/manual-transport.ts` picks the transport, and on MAVLink the stick mode
+engages automatically once the vehicle arms. The calibration page runs
+`MSP_ACC_CALIBRATION` (accelerometer, held level) and `MSP_MAG_CALIBRATION`
+(compass, rotated through all axes) on an MSP board and the autopilot's own
+calibration commands on MAVLink. Email alerts (failsafe, emergency, a crash
+heuristic that fires on an in-air disarm, battery, GPS, and link events) carry
+the coordinates and a map link, and the send retries with backoff so a transient
+uplink drop does not lose the alert.
+
+## Autopilot capability by firmware
+
+| Capability | ArduPilot / PX4 (MAVLink) | INAV (MSP) | Betaflight (MSP) |
+| --- | --- | --- | --- |
+| Telemetry, HUD, compass, live feed | yes | yes | yes |
+| Autonomous waypoint missions | onboard | onboard, uploaded over MSP | none in firmware |
+| Fly a plan from the station | autopilot mission | companion guidance | companion guidance |
+| Manual gamepad flight | `MANUAL_CONTROL` | `MSP_SET_RAW_RC` | `MSP_SET_RAW_RC` |
+| Position-hold without GPS | with optical flow or VIO | with optical flow | with optical flow |
+| Sensor calibration | MAVLink | `MSP_ACC`/`MSP_MAG` | `MSP_ACC`/`MSP_MAG` |
+| Vehicle parameters page | MAVLink params | Configurator/CLI | Configurator/CLI |
+| Email alerts with coordinates | yes | yes | yes |
+
+Companion guidance needs a position fix; with no GPS or optical-flow estimate the
+station cannot fly to coordinates, so guidance refuses up front and the gamepad
+is the manual path.
 
 ## INAV missions
 
@@ -79,12 +109,15 @@ when an INAV board is connected and to the MAVLink upload otherwise. INAV holds
 the uploaded mission in RAM and flies it once the vehicle is armed and in NAV WP
 mode.
 
-## Companion guidance (Betaflight)
+## Companion guidance (MSP boards)
 
 Betaflight has no onboard waypoint navigation; its own GPS autonomy is GPS Rescue
-(return to home). To fly a plan on a Betaflight craft the station runs the
-navigation loop itself and steers the board over MSP RC override, using
-Betaflight as the inner-loop stabilizer. `src/lib/msp-guidance.ts` holds the pure
+(return to home). To fly a plan on an MSP board the station runs the navigation
+loop itself and steers the board over MSP RC override, using the flight
+controller as the inner-loop stabilizer. The dashboard and mission-planner Start
+control routes here for any connected MSP board (Betaflight or INAV) and to the
+autopilot's own mission on MAVLink, so the buttons are the same across firmware.
+`src/lib/msp-guidance.ts` holds the pure
 control law: `computeGuidance` drives the GPS velocity vector toward the next
 waypoint and expresses the error as body-frame lean, mapped to roll, pitch, and
 yaw stick microseconds, while throttle stays centered so a Betaflight altitude
@@ -100,15 +133,15 @@ more than three seconds. The routes are `POST /api/msp/guidance_start` (waypoint
 and optional gains), `guidance_stop`, `guidance_heartbeat`, and
 `GET /api/msp/guidance_status`.
 
-`BetaflightGuidance.svelte` drives it from the mission planner: it appears only
-for a connected Betaflight board, gates start behind a bench-test acknowledgment,
-streams the heartbeat while running, shows the active waypoint and range, and
-carries a prominent stop. Guidance takes over an already-airborne craft that is
-armed and in Angle plus Altitude Hold; the transmitter stays the kill switch, and
-the channel directions in the config are defaulted to the common Betaflight AETR
-setup and must be bench-tested per airframe. INAV is the alternative when onboard
-navigation is preferred: same hardware, waypoint-capable firmware, missions
-uploaded over MSP.
+`src/lib/guidance-session.ts` holds the client lifecycle: the Start control
+gates it behind a bench-test acknowledgment, streams the heartbeat while running,
+and shares a running store. `GuidancePanel.svelte`, mounted in the layout, shows
+the active waypoint and range and carries a prominent stop from any page. Guidance
+takes over an already-airborne craft that is armed and in Angle plus Altitude
+Hold; the transmitter stays the kill switch, and the channel directions in the
+config are defaulted to the common Betaflight AETR setup and must be bench-tested
+per airframe. On INAV the same board also accepts a native waypoint mission over
+MSP through Save & Load, flown from the transmitter in NAV WP mode.
 
 ## Firmware catalogs
 
