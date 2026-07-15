@@ -6,7 +6,7 @@ The `development` compose profile runs the SvelteKit dev server with hot reload
 against an ArduPilot SITL container:
 
 ```bash
-docker compose --profile development up
+docker compose --profile development up -d
 ```
 
 The app is served at `http://localhost:5173`. The SITL container exposes MAVLink
@@ -27,14 +27,14 @@ rover and boat drop the vertical control, and air vehicles keep altitude.
 
 | Vehicle class | Firmware | Command |
 | --- | --- | --- |
-| Multirotor | ArduCopter | `docker compose --profile development up` |
-| Ground rover | ArduRover | `SITL_VEHICLE=Rover SITL_MODEL=rover docker compose --profile development up` |
-| Surface boat | ArduRover | `SITL_VEHICLE=Rover SITL_MODEL=motorboat docker compose --profile development up` |
-| Fixed wing | ArduPlane | `SITL_VEHICLE=ArduPlane SITL_MODEL=plane docker compose --profile development up` |
-| Submarine | ArduSub | `SITL_VEHICLE=ArduSub SITL_MODEL=vectored docker compose --profile development up` |
-| Multirotor | PX4 | `docker compose --profile development-px4 up` |
-| Multirotor | Betaflight | `docker compose --profile development-betaflight up` |
-| Multirotor | INAV | `docker compose --profile development-inav up` |
+| Multirotor | ArduCopter | `docker compose --profile development up -d` |
+| Ground rover | ArduRover | `SITL_VEHICLE=Rover SITL_MODEL=rover docker compose --profile development up -d` |
+| Surface boat | ArduRover | `SITL_VEHICLE=Rover SITL_MODEL=motorboat docker compose --profile development up -d` |
+| Fixed wing | ArduPlane | `SITL_VEHICLE=ArduPlane SITL_MODEL=plane docker compose --profile development up -d` |
+| Submarine | ArduSub | `SITL_VEHICLE=ArduSub SITL_MODEL=vectored docker compose --profile development up -d` |
+| Multirotor | PX4 | `docker compose --profile development-px4 up -d` |
+| Multirotor | Betaflight | `docker compose --profile development-betaflight up -d` |
+| Multirotor | INAV | `docker compose --profile development-inav up -d` |
 
 The ArduPilot and PX4 profiles serve MAVLink on TCP `5760`; the Betaflight and
 INAV profiles serve MSP on TCP `5761`. All dev profiles share the one
@@ -44,7 +44,7 @@ INAV profiles serve MSP on TCP `5761`. All dev profiles share the one
 To exercise the built production server locally:
 
 ```bash
-docker compose --profile production up app webrtc
+docker compose --profile production up -d app webrtc
 ```
 
 The app is served at `http://localhost:3000`.
