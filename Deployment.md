@@ -32,8 +32,9 @@ and `--list-cameras` lists attached cameras.
 
 ## Compose profiles
 
-The repo ships a single `docker-compose.yml` with two profiles. See
-**[[Development]]** for the local loop.
+The repo ships a single `docker-compose.yml`. The two deployment-relevant
+profiles are below; the `development-px4`, `development-betaflight`, and
+`development-inav` variants are covered in **[[Development]]**.
 
 - `production` runs the built Node server (`app`) and the WebRTC camera bridge
   (`webrtc`). The app binds `3000`; the autopilot is reached over

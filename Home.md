@@ -9,8 +9,8 @@ browser over the network rather than from a desktop GCS on a short-range radio.
 
 - Streams live telemetry (attitude, position, battery, GPS) and sends commands
   (flight-mode changes, arm/disarm, guided-position moves) over MAVLink.
-- Supports both ArduPilot and PX4 autopilots through a per-stack flight-mode
-  strategy.
+- Supports ArduPilot and PX4 autopilots over MAVLink through a per-stack
+  flight-mode strategy, and Betaflight and INAV flight controllers over MSP.
 - Plans missions on a 2D map (Leaflet) and a 3D map (MapLibre), with waypoint
   path optimization, airspace overlays, and pre-flight safety validation.
 - Bridges an on-board Raspberry Pi camera to the browser over WebRTC.
@@ -25,6 +25,9 @@ browser over the network rather than from a desktop GCS on a short-range radio.
 - **[[Autopilot Support]]** explains the ArduPilot and PX4 flight-mode strategy.
 - **[[Mission Planning]]** describes path optimization, airspace overlays, and
   pre-flight safety checks.
+- **[[Firmware]]** covers Betaflight and INAV over MSP and firmware flashing for
+  all four stacks.
+- **[[Build]]** documents the reference hardware build.
 - **[[Deployment]]** covers the setup script and the compose profiles.
 - **[[Development]]** covers the local dev loop and the CI gates.
 - **[[Configuration]]** lists the environment variables.

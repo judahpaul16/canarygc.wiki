@@ -25,6 +25,10 @@ operation.
 
 Errors return `500` with the error stack in the body.
 
+`GET /api/mavlink/stream` is a server-sent-events feed that pushes each parsed
+telemetry line as it arrives, so the marker and HUD update in real time rather
+than on the heartbeat poll.
+
 ## Missions `POST /api/mission/{type}`
 
 Saved missions live in the SQLite `mission` table. Parameters are passed as

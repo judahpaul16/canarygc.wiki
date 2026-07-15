@@ -3,7 +3,9 @@
 CanaryGC targets both ArduPilot and PX4. The two stacks encode flight modes
 differently on the wire, so `src/lib/flight-modes.ts` isolates the difference
 behind a strategy interface and the rest of the app works in terms of a small
-set of intent-level modes.
+set of intent-level modes. Betaflight and INAV boards connect over MSP rather
+than MAVLink; their telemetry, control, and mission handling live in
+**[[Firmware]]**.
 
 ## Intent modes
 
@@ -65,8 +67,11 @@ The autopilot is chosen from the vehicle model string in telemetry:
 
 The dashboard go-to control adapts to the vehicle class:
 
-- Air vehicles get **Go to Altitude** with Altitude Up and Down. Each targets a
-  local-NED height in GUIDED (`set_position_local`).
+- Air vehicles get **Go to Altitude** with Altitude Up and Down, targeting the
+  altitude the stack accepts: a local-NED height in GUIDED
+  (`set_position_local`) on an ArduPilot copter, a global target altitude
+  (`set_altitude`) on an ArduPlane, and a relative reposition (`DO_REPOSITION`)
+  on PX4.
 - Submarines get **Go to Depth** with Ascend and Descend. Depth is an altitude
   below the surface, commanded in ArduSub's ALT_HOLD depth-hold mode as a
   `SET_POSITION_TARGET_GLOBAL_INT` with lat/lon masked and a negative altitude
@@ -75,7 +80,8 @@ The dashboard go-to control adapts to the vehicle class:
 - Rovers and boats move only in the surface plane, so they show no vertical
   control.
 
-Max Speed sends `DO_CHANGE_SPEED` as a groundspeed setpoint across every class.
+Max Speed sends `DO_CHANGE_SPEED`: an airspeed setpoint for a fixed wing and a
+groundspeed setpoint for every other class.
 
 ## Adding an autopilot
 

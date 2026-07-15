@@ -38,8 +38,10 @@ SvelteKit server routes (+server.ts)
 state on a `globalThis` singleton, so dev-server module reloads reuse the open
 connection. A supervisor loop started with the server redials whenever no packet
 has arrived within a few seconds, which keeps the autopilot link alive without a
-browser session and survives silent stalls. The front end polls
-`/api/mavlink/heartbeat` to read state and drain buffered log lines. See
+browser session and survives silent stalls. The front end subscribes to a
+server-sent-events feed at `/api/mavlink/stream` that pushes each telemetry line
+as it is parsed, so the marker and HUD update in real time, and polls
+`/api/mavlink/heartbeat` for link status and to drain any buffered lines. See
 **[[HTTP API]]**.
 
 ## MAVLink transport
@@ -124,10 +126,11 @@ preferences.
 | `/dashboard` | Telemetry widgets, controls, camera feed |
 | `/mission-planner` | Map, waypoint editor, path optimization, safety |
 | `/parameters` | Read and write autopilot parameters |
+| `/calibration` | Accelerometer, gyro, compass, level, and ESC calibration |
+| `/firmware` | Flight-controller firmware flashing |
 | `/integrations` | SMTP, airspace API keys, operator email |
 | `/alerts` | Telemetry alert types and recipient |
-| `/event-log` | MAVLink log stream |
-| `/notifications` | Notification history |
+| `/event-log` | MAVLink and MSP log stream, console, and flight logs |
 | `/login`, `/register` | Auth |
 | `/forgot-password`, `/reset-password` | Password reset over SMTP |
 | `/version` | Build info (release tag, commit, build time) |
