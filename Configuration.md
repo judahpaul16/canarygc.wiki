@@ -2,8 +2,9 @@
 
 The app reads its configuration from environment variables. A single template at
 the repo root, `.env.example`, holds both these application variables and the
-Docker Compose host-port and service variables; the app reads its half from the
-root `.env` through the compose `env_file`.
+Docker Compose host-port and service variables; the compose file passes the
+application half into the app container, defaulting each so a missing `.env` is
+fine.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
