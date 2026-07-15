@@ -1,5 +1,3 @@
-# Deployment
-
 ## Setup script
 
 `contrib/setup.sh` provisions a Raspberry Pi and brings the stack up. It installs

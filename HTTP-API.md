@@ -1,5 +1,3 @@
-# HTTP API
-
 The front end reaches the autopilot and the database through SvelteKit server
 routes under `/api`. Every route except `/api/auth/*` requires a valid session
 (see the authentication section of **[[Architecture]]**).

@@ -1,5 +1,3 @@
-# Mission Planning
-
 The mission planner (`/mission-planner`) edits a list of waypoints on a 2D map
 (Leaflet) and a 3D map (MapLibre). On top of the editor it adds path
 optimization, airspace overlays, and pre-flight safety validation. The waypoint

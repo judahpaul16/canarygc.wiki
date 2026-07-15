@@ -1,5 +1,3 @@
-# Architecture
-
 ## Stack
 
 CanaryGC is a single SvelteKit application. The front end is Svelte 5 (runes)

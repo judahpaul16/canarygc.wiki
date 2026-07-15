@@ -1,5 +1,3 @@
-# Autopilot Support
-
 CanaryGC targets both ArduPilot and PX4. The two stacks encode flight modes
 differently on the wire, so `src/lib/flight-modes.ts` isolates the difference
 behind a strategy interface and the rest of the app works in terms of a small

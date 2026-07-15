@@ -1,5 +1,3 @@
-# Development
-
 ## Local loop
 
 The `development` compose profile runs the SvelteKit dev server with hot reload

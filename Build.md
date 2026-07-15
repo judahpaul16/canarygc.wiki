@@ -1,5 +1,3 @@
-# Build
-
 The reference build runs Canary Ground Control on a Raspberry Pi 4B mounted on a
 Holybro S500 V2 quadcopter, with the Pi wired to the flight controller over USB
 and online through a 4G modem on a public-IP SIM.

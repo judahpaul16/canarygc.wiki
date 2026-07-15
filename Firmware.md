@@ -1,5 +1,3 @@
-# Firmware
-
 The Firmware tab (`/firmware`) flashes flight controllers across all four
 stacks. It detects a connected Betaflight or INAV board over the MultiWii
 Serial Protocol (MSP), reads its firmware and telemetry, browses the

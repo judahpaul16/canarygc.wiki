@@ -1,5 +1,3 @@
-# Configuration
-
 The app reads its configuration from environment variables. A single template at
 the repo root, `.env.example`, holds both these application variables and the
 Docker Compose host-port and service variables; the compose file passes the
