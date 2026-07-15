@@ -3,8 +3,8 @@
 ## Setup script
 
 `contrib/setup.sh` provisions a Raspberry Pi and brings the stack up. It installs
-Docker, nginx, and ufw, opens the firewall ports, optionally configures a 4G
-modem, and runs `docker compose` with the right profile.
+Docker and ufw, opens the firewall ports, optionally configures a 4G modem, and
+runs `docker compose` with the right profile.
 
 Production deployment:
 
@@ -36,9 +36,11 @@ The repo ships a single `docker-compose.yml`. The two deployment-relevant
 profiles are below; the `development-px4`, `development-betaflight`, and
 `development-inav` variants are covered in **[[Development]]**.
 
-- `production` runs the built Node server (`app`) and the WebRTC camera bridge
-  (`webrtc`). The app binds `3000`; the autopilot is reached over
-  `/dev/ttyACM0`.
+- `production` runs the built Node server (`app`), an nginx reverse proxy
+  (`nginx`), and the WebRTC camera bridge (`webrtc`). nginx serves the app on
+  port `80`, so the station answers at its hostname; the app itself binds
+  `3000`, and the autopilot is reached over `/dev/ttyACM0`. A named volume holds
+  the SQLite database across redeploys.
 - `development` runs the Vite dev server (`app-dev`) and the ArduPilot SITL
   container (`sitl`). The app binds `5173`; SITL exposes MAVLink on `5760`.
 
