@@ -73,6 +73,15 @@ keyed by rounded box.
 - `GET /api/map-config` returns the resolved basemap tile URLs, attributions,
   and the MapTiler key when one is configured.
 
+## NOTAMs `GET /api/notams`
+
+`GET /api/notams?lat=&lon=` returns `{ state, notams }` for the vehicle
+position. The position resolves to a US state through the keyless Census
+geocoder, and the active FAA temporary flight restrictions for that state come
+from the keyless TFR list. Each notice is enriched from its detail record with
+`ceiling`, `effective`, and `facility`, and carries a `link` to the FAA source.
+The list, the state lookup, and each detail record sit behind the TTL cache.
+
 ## Flight controller `GET /api/msp/{type}`, `POST /api/msp/reboot-bootloader`
 
 MultiWii Serial Protocol access to a connected Betaflight or INAV board, opt-in

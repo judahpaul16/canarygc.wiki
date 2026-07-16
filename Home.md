@@ -17,6 +17,9 @@ browser over the network rather than from a desktop GCS on a short-range radio.
 - Recovers a lost-operator situation on its own: when the vehicle is armed and
   no operator has been connected for a configured window, it returns to launch,
   and a fixed wing flies a synthesized autoland approach.
+- Raises a persistent notice for each FAA temporary flight restriction over the
+  operating area, with its ceiling, active window, and controlling center; the
+  notice stays until the operator dismisses it.
 - Speaks audible callouts on flight-state transitions, with an on/off toggle.
 - Serves a customizable dashboard with weather, compass, and stats widgets.
 
