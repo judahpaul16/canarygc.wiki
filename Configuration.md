@@ -82,6 +82,18 @@ values take precedence over the environment. The port defaults to `587`
 defaults to the SMTP user. Email stays off until a host, user, and password
 are set.
 
+## Lost-operator failsafe
+
+When the vehicle is armed and no operator has been connected for the window set
+in Integrations, the station commands the recovery itself: return to launch for
+a copter, rover, or sub, and the synthesized autoland approach for a fixed
+wing, picked clear of airspace, obstacles, buildings, and terrain where map
+data allows. The window is in minutes and 0 turns the failsafe off; it starts
+when the last connected page closes and resets the moment one reconnects. The
+manual-control streams carry their own deadman separate from this window and
+release the craft to the flight controller's failsafe within seconds of the
+operator going quiet.
+
 ## MAVLink signing
 
 MAVLink 2 signing authenticates the vehicle link with a shared passphrase, set in
