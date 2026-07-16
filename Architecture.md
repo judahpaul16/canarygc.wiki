@@ -51,9 +51,14 @@ The link target depends on the environment:
   `sitl:5760`.
 
 Incoming bytes are piped through `MavLinkPacketSplitter` and
-`MavLinkPacketParser`. The server requests telemetry messages (global position,
-GPS, mission current, battery, attitude) and caches the latest values for the
-front end.
+`MavLinkPacketParser`. On the first packet of a connection the server sets a
+message interval for every message the app consumes: attitude at 10 Hz, global
+position at 5 Hz, GPS, battery, vibration, and mission current at 1 Hz, and
+home position at 0.5 Hz. A serial autopilot whose stream-rate parameters sit at
+zero then behaves the same as a SITL. The server also beats a 1 Hz GCS
+heartbeat back at the vehicle and keeps a structured snapshot of the latest
+identity, position, and home for server-side flows such as the lost-operator
+failsafe (see [[Configuration]]).
 
 ## Authentication
 

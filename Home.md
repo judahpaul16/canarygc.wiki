@@ -14,6 +14,9 @@ browser over the network rather than from a desktop GCS on a short-range radio.
 - Plans missions on a 2D map (Leaflet) and a 3D map (MapLibre), with waypoint
   path optimization, airspace overlays, and pre-flight safety validation.
 - Bridges an on-board Raspberry Pi camera to the browser over WebRTC.
+- Recovers a lost-operator situation on its own: when the vehicle is armed and
+  no operator has been connected for a configured window, it returns to launch,
+  and a fixed wing flies a synthesized autoland approach.
 - Speaks audible callouts on flight-state transitions, with an on/off toggle.
 - Serves a customizable dashboard with weather, compass, and stats widgets.
 
@@ -30,7 +33,8 @@ browser over the network rather than from a desktop GCS on a short-range radio.
 - **[[Build]]** documents the reference hardware build.
 - **[[Deployment]]** covers the setup script and the compose profiles.
 - **[[Development]]** covers the local dev loop and the CI gates.
-- **[[Configuration]]** lists the environment variables.
+- **[[Configuration]]** lists the environment variables and the Integrations
+  settings, including the lost-operator failsafe.
 
 ## Safety
 
