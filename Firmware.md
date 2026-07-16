@@ -30,12 +30,16 @@ request/response client. MSP has no sequence numbers, so requests run one at a
 time through a queue, each resolving on the matching response or an error
 frame, and an idle timer closes the link so a plugged-and-forgotten board does
 not hold the port. The link is opt-in through `MSP_SERIAL_PATH` (with
-`MSP_BAUD`, default 115200) so it never collides with the MAVLink autopilot
-serial; unset, the FC panel shows as not configured.
+`MSP_BAUD`, default 115200), or over TCP through `MSP_TCP_HOST` and
+`MSP_TCP_PORT` for a SITL or a serial-over-TCP bridge, so it never collides
+with the MAVLink autopilot serial; with neither set, the FC panel shows as not
+configured. See [[Configuration]] for the variables.
 
 - `GET /api/msp/status` reports whether a link is configured.
 - `GET /api/msp/detect` returns the firmware (Betaflight, INAV, Cleanflight, or
-  Unknown from the `FC_VARIANT` code), the version, and the MSP API version.
+  Unknown from the `FC_VARIANT` code), the version, the MSP API version, and
+  the board identity (identifier, target name, and board name from
+  `MSP_BOARD_INFO`).
 - `GET /api/msp/telemetry` returns attitude, GPS, analog battery, altitude, and
   arm status; a sensor the board lacks (GPS on a bench board) reads back null
   instead of failing the whole poll.
@@ -173,6 +177,11 @@ config are defaulted to the common Betaflight AETR setup and must be bench-teste
 per airframe.
 
 ## Firmware catalogs
+
+A detected board fills its own target: the tab matches the board's target name
+(falling back to its board name or identifier) against the INAV targets or the
+Betaflight cloud targets and preselects the match, with a notice to pick by
+hand when nothing matches.
 
 `src/lib/server/firmware.ts` proxies the upstream catalogs, cached for ten
 minutes so browsing the tab does not hammer them:

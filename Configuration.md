@@ -6,14 +6,26 @@ fine.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `DATABASE_PATH` | `./src/data.db` | Path to the SQLite database file. The schema is created on first boot, so the path only needs to be writable. In the production image this is `/app/src/data.db`. |
+| `DATABASE_PATH` | `./src/data.db` | Path to the SQLite database file. The schema is created on first boot, so the path only needs to be writable. In the production image this is `/app/src/data.db`, inside the data volume. |
 | `OPENAIP_API_KEY` | unset | [OpenAIP](https://www.openaip.net) key for worldwide airspace overlays and no-fly-zone safety checks. Server-side only. When unset, `/api/airspace` falls back to the FAA's keyless public layers (US coverage); see [[Mission Planning]]. |
 | `VITE_ALTITUDE_ANGEL_API_KEY` | unset | Key for the Altitude Angel airspace endpoint. |
+| `MAPTILER_KEY` | unset | MapTiler key for the rich dark and labeled hybrid-satellite basemaps. Also settable in Integrations. Without one the map uses keyless tile sources. |
 | `AI_API_KEY` | unset | Key for the AI PID tuning assistant. Also settable in Integrations. |
 | `AI_BASE_URL` | `https://api.openai.com/v1` | Base URL of the OpenAI-compatible endpoint the AI assistant calls (a LiteLLM proxy or a local Ollama works). |
 | `AI_MODEL` | `gpt-4o-mini` | Model the AI assistant requests. |
 | `MAVLINK_SIGNING_KEY` | unset | Passphrase for MAVLink 2 signing. Also settable in Integrations. When set, the link signs outbound and verifies inbound messages. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | port `587` | SMTP for password-reset and alert email; see [Email](#email-smtp). Also settable in Integrations. |
+| `MSP_SERIAL_PATH`, `MSP_BAUD` | unset, `115200` | Serial device of a Betaflight or INAV flight controller; see [MSP flight controller link](#msp-flight-controller-link). |
+| `MSP_TCP_HOST`, `MSP_TCP_PORT` | unset | MSP flight controller over TCP instead of serial (a SITL or a serial-over-TCP bridge). |
+| `FC_BOOTLOADER_PATH` | `/dev/ttyACM0` | Serial device the Firmware tab flashes ArduPilot and PX4 over. |
+| `MAVLINK_TCP_HOST`, `MAVLINK_TCP_PORT` | `sitl`, `5760` | Development MAVLink TCP endpoint. A blank host disables the MAVLink link, which the MSP-only dev profiles use. |
+| `FLIGHT_LOG_PATH` | `./flight-logs` | Directory for recorded flight logs. In the production image this is `/app/src/flight-logs`, inside the data volume. |
+| `WEBRTC_SOURCE`, `WEBRTC_RUNONDEMAND` | `rpiCamera` | Live-feed video source for the camera bridge; see [Camera source](#camera-source). |
+| `MEDIAMTX_API_URL` | host gateway `:9997` | MediaMTX control API the app patches when the camera source is changed in Integrations. |
 | `NODE_ENV` | set by compose | `production` uses the serial link at `/dev/ttyACM0`; `development` uses the SITL TCP link. |
+
+An empty value means unset: it falls through to the Integrations setting or the
+default rather than overriding them.
 
 ## Airspace data
 
@@ -38,6 +50,37 @@ key the map falls back to OpenStreetMap, CARTO Dark Matter, and Google hybrid.
 Each mode (light, dark, satellite) accepts a custom XYZ tile URL override, chosen
 from a preset dropdown of free sources or typed in. The map swaps between the
 light and dark basemap when the theme toggles, and satellite is the default view.
+
+## MSP flight controller link
+
+A Betaflight or INAV flight controller speaks the MultiWii Serial Protocol
+(MSP). The link opens over serial (`MSP_SERIAL_PATH`, at `MSP_BAUD`) or over
+TCP (`MSP_TCP_HOST` and `MSP_TCP_PORT`, for a SITL build or a serial-over-TCP
+bridge); with neither set, the flight-controller panel shows as not configured.
+The `development-betaflight` and `development-inav` compose profiles point the
+TCP pair at the bundled SITL. The Firmware tab flashes ArduPilot and PX4 over
+`FC_BOOTLOADER_PATH`, which defaults to the MAVLink autopilot's own serial
+port. See [[Firmware]] for the link behavior, board autodetect, and flashing.
+
+## Camera source
+
+The live feed serves one WebRTC stream through MediaMTX, and `WEBRTC_SOURCE`
+picks what feeds it at boot: `rpiCamera` (the CSI camera), an `rtsp://` (or
+RTMP/SRT) URL for an IP camera or a flight controller camera that advertises
+RTSP, or `publisher` for a USB/V4L2 capture device with the publish command in
+`WEBRTC_RUNONDEMAND`. The camera panel in Integrations changes the source at
+runtime by patching the MediaMTX control API at `MEDIAMTX_API_URL`. The root
+`.env.example` carries a worked example for each source.
+
+## Email (SMTP)
+
+Password-reset links and telemetry alerts send over SMTP through your own mail
+server, configured in Integrations or through `SMTP_HOST`, `SMTP_PORT`,
+`SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, and `MAIL_FROM`. The Integrations
+values take precedence over the environment. The port defaults to `587`
+(STARTTLS); set `SMTP_SECURE=true` for implicit TLS on port `465`. `MAIL_FROM`
+defaults to the SMTP user. Email stays off until a host, user, and password
+are set.
 
 ## MAVLink signing
 
