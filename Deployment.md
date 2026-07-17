@@ -44,8 +44,7 @@ profiles are below; the `development-px4`, `development-betaflight`, and
 
 The production `app` service pulls the published image,
 `ghcr.io/judahpaul16/canarygc:latest`, which CI builds for amd64 and arm64 on
-every release. `docker compose --profile production up -d --build` builds the
-image from source instead.
+every release.
 
 ## CI/CD
 
