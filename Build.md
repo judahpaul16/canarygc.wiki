@@ -29,9 +29,10 @@ MediaMTX. See [[Configuration]] for the camera-source options.
 
 ## Betaflight stack
 
-The Betaflight stack is a separate build on its own aircraft, running an HGLRC
-XJB F428 flight controller. A Betaflight board speaks the MultiWii Serial
-Protocol (MSP) rather than MAVLink, so the app reaches it over `MSP_SERIAL_PATH`.
+My Betaflight rig is an HGLRC XJB F428 flight controller talking to a Pi 4B,
+though I want to experiment with a CM5. Betaflight boards speak the MultiWii
+Serial Protocol (MSP) rather than MAVLink, so the app reaches them over
+`MSP_SERIAL_PATH`.
 See [[Firmware]] for board autodetect and flashing, and [[Configuration]] for
 the MSP link.
 
