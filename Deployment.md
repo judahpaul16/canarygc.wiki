@@ -42,8 +42,10 @@ profiles are below; the `development-px4`, `development-betaflight`, and
 - `development` runs the Vite dev server (`app-dev`) and the ArduPilot SITL
   container (`sitl`). The app binds `5173`; SITL exposes MAVLink on `5760`.
 
-The production `app` service pulls its image from `CANARYGC_IMAGE` when set,
-falling back to a local `canarygc-app` build.
+The production `app` service pulls the published image,
+`ghcr.io/judahpaul16/canarygc:latest`, which CI builds for amd64 and arm64 on
+every release. `docker compose --profile production up -d --build` builds the
+image from source instead.
 
 ## CI/CD
 
