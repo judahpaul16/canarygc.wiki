@@ -21,19 +21,19 @@ and online through a 4G modem on a public-IP SIM.
 The Pixhawk 6C plugs into the Pi over the USB-A to USB-C cable and enumerates as
 `/dev/ttyACM0`, a USB serial device carrying MAVLink. The production compose
 service maps that device into the app container, so the station talks to the
-autopilot with no extra radio.
+autopilot with no extra radio. This Pixhawk runs on either PX4 or ArduPilot
+firmware, and the station flies the build on both.
 
 The Arducam sits on the Pi's CSI port and feeds the WebRTC live feed through
 MediaMTX. See [[Configuration]] for the camera-source options.
 
 ## Betaflight stack
 
-Alongside the Pixhawk, the station connects to a Betaflight flight-controller
-stack, an HGLRC XJB F428. A Betaflight board speaks the MultiWii Serial
-Protocol (MSP) rather than MAVLink, so the app reaches it through
-`MSP_SERIAL_PATH` for telemetry and for firmware detection and flashing. See
-[[Firmware]] for flashing and board autodetect and [[Configuration]] for the
-MSP link.
+The Betaflight stack is a separate build on its own aircraft, running an HGLRC
+XJB F428 flight controller. A Betaflight board speaks the MultiWii Serial
+Protocol (MSP) rather than MAVLink, so the app reaches it over `MSP_SERIAL_PATH`.
+See [[Firmware]] for board autodetect and flashing, and [[Configuration]] for
+the MSP link.
 
 ## Reaching the drone over cellular
 
