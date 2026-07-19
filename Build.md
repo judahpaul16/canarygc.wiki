@@ -44,3 +44,24 @@ connections, so a browser cannot open a session to the Pi. A public-IP SIM, such
 as the one from [Simbase](https://simbase.com/), assigns the Pi its own reachable address. With it, the
 station is a plain web page the operator opens from any browser over the
 cellular link, with no VPN or relay in between.
+
+A public-IP data SIM handles that, and an eSIM data profile does the same thing
+without a physical SIM swap on a sealed airframe, as long as the plan hands the
+Pi a routable address. Any static-IP or public-IP data plan works, whatever
+provider covers the flight area.
+
+## Modems and companion boards
+
+The reference build runs a Raspberry Pi 4B with a USB 4G modem, but the station
+just needs a Linux companion that talks to the flight controller over serial and
+reaches the network. A [Waveshare](https://www.waveshare.com/wiki/SIM7600G-H_4G_HAT)
+SIM7600 or SIM8200 cellular HAT does the job on a Pi, and the same HAT drops onto
+a [Compute Module 4](https://www.raspberrypi.com/products/compute-module-4/) or
+[Compute Module 5](https://www.raspberrypi.com/products/compute-module-5/)
+carrier for a tighter build. Commercial kits like
+[XBStation](https://www.xbstation.com/) pair a companion and a 4G modem the same
+way, but they ship as a sealed appliance locked to their own firmware, so
+canarygc does not run on one. I have only tested
+SITL and the reference build running [PX4](https://px4.io/) and
+[ArduCopter](https://ardupilot.org/copter/), so treat the other modems and SIM
+options as a good bet but unproven.
