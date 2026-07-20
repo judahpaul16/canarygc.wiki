@@ -27,12 +27,13 @@ firmware, and the station flies the build on both.
 The link also runs over the Pi's UART instead of USB. Wire TELEM2 to the Pi
 header with three pins, Pi TXD (GPIO14) to TELEM2 RX, Pi RXD (GPIO15) to TELEM2
 TX, and ground to ground, with both sides on 3.3V logic. The JST-GH plug locks
-under vibration and the device path stays `/dev/ttyAMA0` across FC reboots. Set
-`MAVLINK_SERIAL_PATH=/dev/ttyAMA0` and `MAVLINK_BAUD=921600` in `.env`. On
-ArduPilot set `SERIAL2_PROTOCOL=2`, `SERIAL2_BAUD=921`, and `BRD_SER2_RTSCTS=0`
-for the two-wire hookup. On PX4 set `MAV_1_CONFIG=TELEM2`, `MAV_1_MODE=Onboard`,
-and `SER_TEL2_BAUD=921600`. Flashing from the Firmware tab stays on the USB port
-through `FC_BOOTLOADER_PATH`.
+under vibration and the device path stays `/dev/ttyAMA0` across FC reboots. The
+station scans the serial ports for MAVLink traffic and finds the UART on its
+own, and `MAVLINK_SERIAL_PATH=/dev/ttyAMA0` with `MAVLINK_BAUD=921600` in
+`.env` pins it. On ArduPilot set `SERIAL2_PROTOCOL=2`, `SERIAL2_BAUD=921`, and
+`BRD_SER2_RTSCTS=0` for the two-wire hookup. On PX4 set `MAV_1_CONFIG=TELEM2`,
+`MAV_1_MODE=Onboard`, and `SER_TEL2_BAUD=921600`. Flashing from the Firmware
+tab stays on the USB port through `FC_BOOTLOADER_PATH`.
 
 The Arducam sits on the Pi's CSI port and feeds the WebRTC live feed through
 MediaMTX. See [[Configuration]] for the camera-source options.
