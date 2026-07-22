@@ -113,6 +113,41 @@ Set the same passphrase on the autopilot through its own MAVLink signing setup.
 This matters most when the link is reachable over the public internet, as it is on
 a public-IP cellular SIM (see [[Build]]).
 
+## Egress prioritization
+
+On a saturated cellular uplink the video stream can starve telemetry. The
+`contrib/shape-egress.sh` script keeps telemetry ahead of video at the one
+queue the companion controls, the modem interface. It marks the station's web
+replies (TCP 80 and 3000) DSCP EF and the WebRTC media stream (UDP 8189) AF41,
+then installs a CAKE queue in `diffserv4` mode, which schedules EF ahead of
+AF41 ahead of everything else whenever the link is full. The `wash` option
+clears the marks after scheduling so the carrier never sees them.
+
+```bash
+sudo contrib/shape-egress.sh wwan0 4mbit
+```
+
+The first argument is the modem interface and defaults to the default-route
+interface. The second is the shaped bandwidth and defaults to a conservative
+`4mbit`. Measure the real uplink rate at the flying site (a plain speed test
+over the modem works) and set the bandwidth just under it, since a queue only
+prioritizes traffic it actually schedules. If the rate is set above the real
+link rate the queue forms inside the modem instead and the marks do nothing.
+For links whose rate swings with signal quality,
+[cake-autorate](https://github.com/lynxthecat/cake-autorate) adjusts the CAKE
+bandwidth continuously and pairs well with this script.
+
+Verify with
+
+```bash
+tc -s qdisc show dev wwan0
+```
+
+which lists per-tin packet counts. Telemetry shows up in the Voice tin and
+video in the Video tin while both are flowing. Remove the shaping with
+`sudo contrib/shape-egress.sh --off wwan0`. The queue needs the kernel's CAKE
+module, which Raspberry Pi OS ships.
+
 ## AI PID tuning assistant
 
 The [vehicle parameters](HTTP-API) page can ask an OpenAI-compatible chat endpoint
