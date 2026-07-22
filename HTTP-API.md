@@ -23,9 +23,13 @@ operation.
 
 Errors return `500` with the error stack in the body.
 
-`GET /api/mavlink/stream` is a server-sent-events feed that pushes each parsed
-telemetry line as it arrives, so the marker and HUD update in real time rather
-than on the heartbeat poll.
+`POST /api/mavlink/rtc` negotiates an unreliable WebRTC DataChannel for telemetry.
+The browser posts its SDP offer and the answer returns with the ICE candidates
+inline, so one request completes the handshake. The channel carries the raw
+MAVLink frames, which the browser decodes into telemetry lines.
+
+`GET /api/mavlink/stream` streams the same binary frames over one long-lived HTTP
+response. It is the fallback the browser uses when a network blocks WebRTC.
 
 ## Missions `POST /api/mission/{type}`
 

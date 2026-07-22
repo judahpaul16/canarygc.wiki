@@ -148,6 +148,16 @@ video in the Video tin while both are flowing. Remove the shaping with
 `sudo contrib/shape-egress.sh --off wwan0`. The queue needs the kernel's CAKE
 module, which Raspberry Pi OS ships.
 
+## Low-bandwidth mode
+
+A toggle in Integrations sets the marginal-link posture for a weak cellular
+uplink. Turned on, it caps the video bitrate, stretches the autopilot telemetry
+intervals so the link carries a quarter of the frames, and stops the client
+polling live traffic and airspace. The saved posture applies to the running link
+right away and survives a reload. Turn it off to restore the full-rate video,
+telemetry, and the advisory polls. It pairs with the egress shaping above for a
+link that is both prioritized and thinned when the signal drops.
+
 ## AI PID tuning assistant
 
 The [vehicle parameters](HTTP-API) page can ask an OpenAI-compatible chat endpoint

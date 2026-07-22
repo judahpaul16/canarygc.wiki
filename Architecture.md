@@ -36,10 +36,13 @@ SvelteKit server routes (+server.ts)
 state on a `globalThis` singleton, so dev-server module reloads reuse the open
 connection. A supervisor loop started with the server redials whenever no packet
 has arrived within a few seconds, which keeps the autopilot link alive without a
-browser session and survives silent stalls. The front end subscribes to a
-server-sent-events feed at `/api/mavlink/stream` that pushes each telemetry line
-as it is parsed, so the marker and HUD update in real time, and polls
-`/api/mavlink/heartbeat` for link status and to drain any buffered lines. See
+browser session and survives silent stalls. The front end receives telemetry over
+an unreliable WebRTC DataChannel negotiated at `/api/mavlink/rtc`, which carries
+the raw MAVLink frames so a lost packet drops instead of stalling behind a
+retransmit. When the peer connection cannot form it falls back to a binary HTTP
+stream at `/api/mavlink/stream`. Either way the browser decodes each frame into
+the same telemetry line the server writes, so every gauge and the event log read
+one pipeline, and it polls `/api/mavlink/heartbeat` for link status. See
 **[[HTTP API]]**.
 
 ## MAVLink transport
@@ -150,6 +153,12 @@ Support]]**), `mavlink-client.ts` (command wrappers), `path-planning.ts`,
 `safety.ts`, `preflight.ts`, `airspace.ts` (airspace popup and colors), and
 `geo.ts` (**[[Mission Planning]]**). Modals and notifications are created through
 the `overlays.ts` factory rather than per-component instances.
+
+A service worker precaches the built app shell and static assets, so a cold start
+after one ground-side load pulls the bundle from the browser instead of the
+aircraft link and the cockpit shell boots offline. A web manifest makes the
+station installable. Requests under `/api` and cross-origin map tiles pass through
+uncached so telemetry, overlays, and video stay live.
 
 `callouts.ts` subscribes to the telemetry stores and speaks short standardized
 phrases on flight-state transitions (arm and disarm, mode changes, battery, GPS,
