@@ -35,6 +35,8 @@ own, and `MAVLINK_SERIAL_PATH=/dev/ttyAMA0` with `MAVLINK_BAUD=921600` in
 `MAV_1_MODE=Onboard`, and `SER_TEL2_BAUD=921600`. Flashing from the Firmware
 tab stays on the USB port through `FC_BOOTLOADER_PATH`.
 
+<img width="924" height="573" alt="v2-57f85c2ac10a0bce9376ceb4a6a69d2c_r-3462430194" src="https://github.com/user-attachments/assets/2417ea9a-614f-457f-89d7-2e234ad93873" />
+
 The Arducam sits on the Pi's CSI port and feeds the WebRTC live feed through
 MediaMTX. See [[Configuration]] for the camera-source options.
 
