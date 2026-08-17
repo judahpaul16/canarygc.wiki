@@ -22,7 +22,7 @@ fine.
 | `MAVLINK_TCP_HOST`, `MAVLINK_TCP_PORT` | `sitl`, `5760` | Development MAVLink TCP endpoint. A blank host disables the MAVLink link, which the MSP-only dev profiles use. |
 | `FLIGHT_LOG_PATH` | `./flight-logs` | Directory for recorded flight logs. In the production image this is `/app/src/flight-logs`, inside the data volume. |
 | `WEBRTC_SOURCE`, `WEBRTC_RUNONDEMAND` | `rpiCamera` | Live-feed video source for the camera bridge; see [Camera source](#camera-source). |
-| `MEDIAMTX_API_URL` | host gateway `:9997` | MediaMTX control API the app patches when the camera source is changed in Integrations. |
+| `MEDIAMTX_API_URL` | `http://localhost:9997` | MediaMTX control API the app patches when the camera source is changed in Integrations. The app and MediaMTX both run on the host network, so the default reaches it over localhost. |
 | `NODE_ENV` | set by compose | `production` uses the serial link, and `development` uses the SITL TCP link. |
 
 An empty value means unset: it falls through to the Integrations setting or the
