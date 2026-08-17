@@ -49,7 +49,9 @@ one pipeline, and it polls `/api/mavlink/heartbeat` for link status. See
 
 The link target depends on the environment:
 
-- **Production**: a serial port at `/dev/ttyACM0`, 115200 baud.
+- **Production**: a serial port at `MAVLINK_BAUD` (115200 default). A blank
+  `MAVLINK_SERIAL_PATH` scans the serial ports for MAVLink traffic and locks
+  onto the first one carrying it; a set path pins the link.
 - **Development**: a TCP connection to the ArduPilot SITL container at
   `sitl:5760`.
 
@@ -75,7 +77,8 @@ request:
 
 A session cookie is set on login and register and invalidated on logout. The
 first registered account is the only account: register returns `403` once a user
-exists, which makes the station single-operator by default. The operator account
+exists, which makes the station single-operator by default. Login attempts and
+reset requests are rate limited per client address. The operator account
 carries an email; `/api/auth/forgot` mails a hashed, one-hour reset token over
 SMTP and `/api/auth/reset` sets a new password and invalidates existing sessions.
 
@@ -98,13 +101,14 @@ CREATE TABLE user (
 CREATE TABLE session (
     id TEXT NOT NULL PRIMARY KEY,
     expires_at INTEGER NOT NULL,
-    user_id TEXT NOT NULL
+    user_id TEXT NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES user(id)
 );
 
 CREATE TABLE mission (
     id TEXT NOT NULL PRIMARY KEY,
     title TEXT NOT NULL,
-    actions TEXT NOT NULL,
+    actions JSON NOT NULL,
     isLoaded BOOLEAN NOT NULL
 );
 
@@ -145,8 +149,10 @@ preferences.
 
 Svelte stores under `src/stores` hold shared client state: `authStore`,
 `mavlinkStore` (telemetry), `mapStore`, `missionPlanStore`, `safetyStore`
-(limits, airspace zones, overlay toggle), `notificationCountStore`, and
-`customizationStore` (theme colors, dark mode).
+(limits, airspace zones, overlay toggle), `trafficStore` (live ADS-B traffic),
+`toastStore` (notifications), `calibrationStore`, `patternStore` (pattern
+corner capture on the planner map), `feedViewStore` (feed, HUD, or hybrid
+view), and `customizationStore` (theme colors, dark mode).
 
 Shared client logic lives in `src/lib`: `flight-modes.ts` (**[[Autopilot
 Support]]**), `mavlink-client.ts` (command wrappers), `path-planning.ts`,

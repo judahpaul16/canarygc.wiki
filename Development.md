@@ -53,8 +53,10 @@ Run these from `compose/svelte-kit` before committing. They mirror the CI
 **check** job (see **[[Deployment]]**):
 
 ```bash
+npm ci            # validates the lockfile against package.json
 npm run lint      # eslint
 npm run check     # svelte-check
+npm test          # vitest + locale parity
 npm run build     # production build
 npm audit --audit-level=moderate
 ```

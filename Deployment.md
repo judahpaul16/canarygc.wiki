@@ -37,8 +37,9 @@ profiles are below; the `development-px4`, `development-betaflight`, and
 - `production` runs the built Node server (`app`), an nginx reverse proxy
   (`nginx`), and the WebRTC camera bridge (`webrtc`). nginx serves the app on
   port `80`, so the station answers at its hostname; the app itself binds
-  `3000`, and the autopilot is reached over `/dev/ttyACM0`. A named volume holds
-  the SQLite database across redeploys.
+  `3000`, and the autopilot is reached over serial, autodetected or pinned with
+  `MAVLINK_SERIAL_PATH` (see [[Configuration]]). A named volume holds the
+  SQLite database across redeploys.
 - `development` runs the Vite dev server (`app-dev`) and the ArduPilot SITL
   container (`sitl`). The app binds `5173`; SITL exposes MAVLink on `5760`.
 
@@ -51,7 +52,7 @@ every release.
 `.github/workflows/ci.yml` runs on push and pull request to `main`.
 
 - **check** installs dependencies and runs `npm run lint`, `npm run check`,
-  `npm run build`, and `npm audit --audit-level=moderate`.
+  `npm test`, `npm run build`, and `npm audit --audit-level=moderate`.
 - **release** runs on pushes to `main`. It walks the commits since the latest
   `v[0-9]*` tag and tags each at its cumulative version, then cuts a GitHub
   release per commit. The bump comes from the commit subject: patch by default,

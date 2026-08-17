@@ -21,7 +21,7 @@ operation.
 | `request_params` | none | Requests the full parameter set from the autopilot. |
 | `write_param` | `id`, `value`, `type` | Writes one parameter. `id` is null-padded to 16 characters per the MAVLink parameter protocol. `400` on non-numeric `value` or `type`. |
 
-Errors return `500` with the error stack in the body.
+Errors return `500` with the error message in the body.
 
 `POST /api/mavlink/rtc` negotiates an unreliable WebRTC DataChannel for telemetry.
 The browser posts its SDP offer and the answer returns with the ICE candidates
@@ -33,10 +33,10 @@ response. It is the fallback the browser uses when a network blocks WebRTC.
 
 ## Missions `POST /api/mission/{type}`
 
-Saved missions live in the SQLite `mission` table. Parameters are passed as
-headers.
+Saved missions live in the SQLite `mission` table. Parameters are passed in the
+JSON body; a type that needs a `title` returns `400` without one.
 
-| Type | Headers | Behavior |
+| Type | Body | Behavior |
 | --- | --- | --- |
 | `save` | `title`, `actions` | Inserts a mission row. |
 | `load` | `title` | Marks the mission loaded. |
@@ -128,7 +128,9 @@ unreachable or its reply cannot be parsed. See **[[Configuration]]**.
 
 | Action | Body / state | Behavior |
 | --- | --- | --- |
-| `login` | `username`, `password` | Verifies the account, creates a session, sets the session cookie. `400` on bad credentials. |
-| `register` | `username`, `password` | Creates the first account and a session. Returns `403` once any account exists. |
+| `login` | `username`, `password` | Verifies the account, creates a session, sets the session cookie. `400` on bad credentials, `429` with `Retry-After` when the client is locked out. |
+| `register` | `username`, `password`, `email` | Creates the first account and a session. Returns `403` once any account exists. |
 | `logout` | session cookie | Invalidates the session. |
 | `checkAdmin` | none | Reports whether an account exists yet. |
+| `forgot` | `email` | Emails a hashed, one-hour reset link over SMTP. Answers with the same generic `200` whether or not the email is on file. |
+| `reset` | `token`, `password` | Sets a new password from a reset link, deletes the token, and invalidates existing sessions. `400` on an invalid or expired token. |
