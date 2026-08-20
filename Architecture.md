@@ -138,7 +138,7 @@ preferences.
 | `/parameters` | Read and write autopilot parameters |
 | `/calibration` | Accelerometer, gyro, compass, level, and ESC calibration |
 | `/firmware` | Flight-controller firmware flashing |
-| `/integrations` | SMTP, airspace API keys, operator email |
+| `/integrations` | SMTP, airspace API keys, camera source, operator email |
 | `/alerts` | Telemetry alert types and recipient |
 | `/event-log` | MAVLink and MSP log stream, console, and flight logs |
 | `/login`, `/register` | Auth |

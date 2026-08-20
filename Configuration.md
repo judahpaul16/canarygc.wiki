@@ -70,7 +70,11 @@ picks what feeds it at boot: `rpiCamera` (the CSI camera), an `rtsp://` (or
 RTMP/SRT) URL for an IP camera or a flight controller camera that advertises
 RTSP, or `publisher` for a USB/V4L2 capture device with the publish command in
 `WEBRTC_RUNONDEMAND`. The camera panel in Integrations changes the source at
-runtime by patching the MediaMTX control API at `MEDIAMTX_API_URL`. The root
+runtime by patching the MediaMTX control API at `MEDIAMTX_API_URL`, and the
+app re-applies the stored source whenever the bridge comes back up on its boot
+default. On a companion with two CSI ports the camera panel selects CAM0 or
+CAM1, and the live feed carries a switch button that flips between the two
+cameras in flight and reports whether the new camera has frames. The root
 `.env.example` carries a worked example for each source.
 
 ## Email (SMTP)

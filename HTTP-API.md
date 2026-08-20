@@ -86,6 +86,18 @@ from the keyless TFR list. Each notice is enriched from its detail record with
 `ceiling`, `effective`, and `facility`, and carries a `link` to the FAA source.
 The list, the state lookup, and each detail record sit behind the TTL cache.
 
+## Camera `GET /api/camera`, `POST /api/camera`
+
+The live feed switch button reads and changes which Raspberry Pi camera module
+feeds the MediaMTX `cam` path. See **[[Configuration]]** for the camera source.
+
+- `GET /api/camera` returns `{ kind, piCamId, ready }`, where `ready` reflects
+  whether the path has frames and is `null` when MediaMTX is unreachable.
+- `POST /api/camera` takes `{ piCamId }` (`0` or `1`), persists the choice,
+  patches the MediaMTX path, and returns `{ applied, piCamId, ready }` after a
+  short frame check. It answers `409` when the configured source is not the
+  Raspberry Pi camera.
+
 ## Flight controller `GET /api/msp/{type}`, `POST /api/msp/reboot-bootloader`
 
 MultiWii Serial Protocol access to a connected Betaflight or INAV board, opt-in
