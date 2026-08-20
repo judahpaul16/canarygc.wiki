@@ -77,6 +77,20 @@ CAM1, and the live feed carries a switch button that flips between the two
 cameras in flight and reports whether the new camera has frames. The root
 `.env.example` carries a worked example for each source.
 
+Where the video enters the stack depends on the source. The CSI camera is read
+on the aircraft, so MediaMTX runs on the companion computer and the feed
+crosses to the browser over the network link. A camera on its own radio link
+comes down to its receiver on the ground, so MediaMTX runs on the ground
+machine next to that receiver, and the feed keeps working if the telemetry
+link drops. An IP radio link's ground unit serves the video as RTSP on the
+network and plugs in as the URL source. An analog 5.8 GHz receiver outputs
+composite video, which reaches the machine through a USB capture device and
+plugs in as the V4L2 source. A flight controller does not stream video
+itself. An analog build routes the camera through the FC's OSD and out the
+video transmitter, so it arrives like any analog chain with the OSD in the
+picture. The live feed plays the `cam` path the same way in every case, and
+the camera switch button renders only for the CSI source.
+
 ## Email (SMTP)
 
 Password-reset links and telemetry alerts send over SMTP through your own mail
